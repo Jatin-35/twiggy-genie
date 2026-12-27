@@ -86,10 +86,10 @@ _HINDI_LIMIT = r"\s*(?:ke\s+(?:and\w+r|under|neeche|niche|bhitar)|se\s+kam|tak)\
 _HINDI_BUDGET = re.compile(rf"\b(\d{{2,6}})\s*(?:₹|rs\.?|rupees?|rupa\w+)?{_HINDI_LIMIT}", re.I)
 _HINDI_ETA = re.compile(rf"\b(\d{{1,3}})\s*min\w*{_HINDI_LIMIT}", re.I)
 _ETA = re.compile(r"\b(?:in|within|under|below|less than|max(?:imum)?|at most)\s*(\d{1,3})\s*min", re.I)
-_YES = re.compile(r"\b(yes|yeah|yep|yup|sure|ok|okay|confirm|confirmed|go ahead|place (?:it|the order|order)"
-                  r"|proceed|do it|order it|haan|han|ha|ji|theek|thik|kar do|kardo)\b|^\s*y\s*$", re.I)
+_YES = re.compile(r"\b(yes|yeah|yea|ya|yah|yeps?|yups?|sure|ok|okay|okie|confirm|confirmed|done|go ahead|go for it|place (?:it|the order|order)"
+                  r"|proceed|do it|order it|haan|han|haa|ha|ji|theek|thik|bilkul|kar do|kardo)\b|^\s*y\s*$", re.I)
 _NOT_YES = re.compile(r"\b(no|not|don'?t|nahi|nahin|mat|but|instead|wait|change|swap|replace|cancel|remove"
-                      r"|add|make it|less|more|another)\b|\?", re.I)
+                      r"|add|make it|less|more|another|if|unless|except|without|later|never|stop|hold on|ruko|lekin)\b|\?", re.I)
 
 
 _ENGLISH = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
@@ -141,5 +141,6 @@ def limits_from_text(text: str) -> dict:
 
 def is_clear_yes(text: str) -> bool:
     """True only for a plain yes. 'Yes but make it two' is an edit, not a yes."""
-    yes = _YES.search(text) or re.search("हाँ|हां|ठीक है|जी", text)
-    return bool(yes) and not _NOT_YES.search(text) and not re.search("नहीं|नही|मत|लेकिन|बदल", text)
+    texts = (text, re.sub(r"([a-z])\1+", r"\1", text, flags=re.I))  # also read "yesss" as "yes" and "nooo" as "no"
+    yes = any(_YES.search(t) for t in texts) or re.search("हाँ|हां|ठीक है|जी", text)
+    return bool(yes) and not any(_NOT_YES.search(t) for t in texts) and not re.search("नहीं|नही|मत|लेकिन|बदल", text)

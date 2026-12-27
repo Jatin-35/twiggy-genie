@@ -9,6 +9,9 @@ from app.guardrails import breaks_diet, is_clear_yes, limits_from_text, normalis
     ("yes but make it two", False), ("no", False), ("don't order it", False), ("is it ok?", False),
     ("make it two", False), ("wait, yes?", False), ("nahi", False), ("tell me more", False),
     ("हाँ", True), ("हाँ, कर दो", True), ("नहीं", False), ("Haan ji, order kar do.", True), ("Yes.", True),
+    ("yess yess", True), ("yups", True), ("yyess go for it bro", True), ("yess", True), ("haaan bhai", True), ("okkk", True),
+    ("nooo", False), ("yess but add raita", False), ("yes if it is under 300", False), ("yess, wait", False), ("hmm", False),
+    ("yaar, not this one", False), ("I am not sure", False), ("don't go for it", False),
 ])
 def test_only_a_plain_yes_counts(text, expected):
     assert is_clear_yes(text) is expected

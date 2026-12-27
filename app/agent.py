@@ -63,7 +63,7 @@ total and minutes in one sentence, then ask for a yes. The screen shows the rest
 IDEAS_PROMPT = """In this message the user is asking for ideas, not ordering. Search if you need to. If
 they named no dish or cuisine, search without a query or cuisine. Then name two or three different dishes
 with restaurant, price and minutes, and ask which one they want. Do not add anything to the cart."""
-ASKS_IDEAS = re.compile(r"\b(?:suggest\w*|recommend\w*|options?|available|show me (?:some|what|more|dishes|the menu)|what(?:'s| is| are)? (?:do you|can|should|else|all|there|good|the "
+ASKS_IDEAS = re.compile(r"\b(?:suggest\w*|recommend\w*|options?|available|show me (?:some|what|more|dishes|the menu)|what(?:'s| is| are)? (?:do you|can|should|else|all|there|good|better|(?:the )?best|the "
                         r"(?:things|dishes|options))|kya kya|kya (?:hai|hain|milega|khau|khaun|khaye)|batao|bataiye|dikhao)\b", re.I)
 ORDERS_NOW = re.compile(r"\b(?:add|order (?:from|it|that|this|the|an?|one|two|\d+)|place (?:it|the|my|an)|make it|swap|replace|preview|you (?:choose|pick|decide)|remove|"
                         r"cancel|cart|my order|kar do|manga do|mangwa do)\b", re.I)

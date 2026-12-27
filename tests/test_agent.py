@@ -117,7 +117,8 @@ def test_stated_limits_are_enforced_even_if_the_llm_forgets_them(server):
 
 @pytest.mark.parametrize("text, ideas", [
     ("Can you suggest something like masala dosa for lunch?", True), ("what are the things available with you?", True),
-    ("I have not asked you to order, I want some suggestions", True), ("Suggest a dinner", True), ("kuch accha batao", True),
+    ("I have not asked you to order, I want some suggestions", True), ("Suggest a dinner", True), ("Can you tell me like what's best for me?", True),
+    ("I want to know like what's better can we have?", True), ("kuch accha batao", True),
     ("order from Spice House 7, whatever they recommend", False), ("Something spicy under 300", False),
     ("You choose the best match and show me the preview.", False), ("add one more option of raita", False), ("Yes, place the order", False), ("what's in my cart", False)])
 def test_asking_for_ideas_is_not_ordering(text, ideas):
