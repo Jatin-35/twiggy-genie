@@ -25,6 +25,7 @@ DAILY_CHAT_LIMIT = int(os.getenv("DAILY_CHAT_LIMIT", "2000"))
 
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "")
+LLM_FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "")  # same provider and key
 LLM_BASE_URL = os.getenv("LLM_BASE_URL") or None
 LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT") or None
 

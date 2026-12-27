@@ -5,13 +5,14 @@ The LLM decides what to search and what to say. Code decides what is allowed:
   * place_order runs only on a plain yes, with a confirmation id from an earlier turn
 """
 import json
+import logging
 import time
 from datetime import datetime, timedelta, timezone
 
 import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
-from openai import AsyncOpenAI
+from openai import APIConnectionError, AsyncOpenAI, InternalServerError, RateLimitError
 
 from . import commerce, config
 from .db import Conversation, User, session
@@ -120,14 +121,33 @@ def _recent(messages: list) -> list:
     return messages[start:]
 
 
+async def _open_stream(llm, messages, tools, result: dict):
+    """Start a completion. If the main model is rate limited or down, try the fallback, then the main one again."""
+    models = [config.LLM_MODEL]
+    if config.LLM_FALLBACK_MODEL:
+        models += [config.LLM_FALLBACK_MODEL, config.LLM_MODEL]
+    for attempt, model in enumerate(models, 1):
+        main = model == config.LLM_MODEL
+        options = {"reasoning_effort": config.LLM_REASONING_EFFORT} if main and config.LLM_REASONING_EFFORT else {}
+        try:
+            # Reasoning tokens count towards max_tokens, so leave room for the answer after them.
+            # Only the last attempt waits and retries. Before that, switching model is faster.
+            client = llm.with_options(max_retries=6 if attempt == len(models) else 0)
+            stream = await client.chat.completions.create(model=model, messages=messages, tools=tools, stream=True,
+                                                          max_tokens=4096, stream_options={"include_usage": True}, **options)
+            result["fallback"] = not main
+            return stream
+        except (RateLimitError, InternalServerError, APIConnectionError):
+            if attempt == len(models):
+                raise
+            logging.warning("%s is unavailable, trying %s", model, models[attempt])
+
+
 async def _stream_completion(llm, messages, tools, result: dict):
     """Yield text as it arrives. Tool calls and token usage are collected into `result`."""
     calls: dict[int, dict] = {}
     text = ""
-    options = {"reasoning_effort": config.LLM_REASONING_EFFORT} if config.LLM_REASONING_EFFORT else {}
-    # Reasoning tokens count towards max_tokens, so leave room for the answer after them.
-    stream = await llm.chat.completions.create(model=config.LLM_MODEL, messages=messages, tools=tools, stream=True,
-                                               max_tokens=4096, stream_options={"include_usage": True}, **options)
+    stream = await _open_stream(llm, messages, tools, result)
     async for chunk in stream:
         if chunk.usage:
             result["usage"] = (chunk.usage.prompt_tokens, chunk.usage.completion_tokens)
@@ -159,14 +179,14 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
     """Run one user turn and yield events for the browser."""
     if not llm and not (config.LLM_API_KEY and config.LLM_MODEL):
         raise AppError("LLM_NOT_CONFIGURED", "Genie has no LLM key configured.", 503)
-    llm = llm or AsyncOpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL, max_retries=7, timeout=60)
+    llm = llm or AsyncOpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL, timeout=60)
     started = time.time()
     state = dict(conversation.state)
     _update_limits(state, text)
     # Ids issued before this turn. New ones are added to `issued` and become usable next turn.
     usable_ids, issued = state.get("confirmation_ids", []), []
     messages = [*conversation.messages, {"role": "user", "content": text}]
-    usage, tool_count = [0, 0], 0
+    usage, fallback_usage, tool_count, fallback_calls = [0, 0], [0, 0], 0, 0
     # Saved before the LLM runs: if this turn fails, the next one still knows "no peanuts, under 300".
     _save(conversation.id, messages, state)
     yield {"type": "start", "conversation_id": conversation.id}
@@ -181,7 +201,11 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
             result: dict = {}
             async for piece in _stream_completion(llm, system + _recent(messages), tools, result):
                 yield {"type": "text", "text": piece}
-            usage = [a + b for a, b in zip(usage, result.get("usage", (0, 0)))]
+            used = result.get("usage", (0, 0))
+            usage = [a + b for a, b in zip(usage, used)]
+            if result["fallback"]:
+                fallback_calls += 1
+                fallback_usage = [a + b for a, b in zip(fallback_usage, used)]
             if not result["text"].strip() and not result["calls"]:  # all tokens went into reasoning
                 result["text"] = "Sorry, I lost my train of thought. Could you say that again?"
                 yield {"type": "text", "text": result["text"]}
@@ -228,7 +252,8 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
     state["confirmation_ids"] = issued or usable_ids[-1:]
     _save(conversation.id, messages, state)
     yield {"type": "done", "conversation_id": conversation.id, "tool_calls": tool_count, "tokens_in": usage[0],
-           "tokens_out": usage[1], "seconds": round(time.time() - started, 2)}
+           "tokens_out": usage[1], "fallback_calls": fallback_calls, "fallback_tokens": fallback_usage,
+           "seconds": round(time.time() - started, 2)}
 
 
 def _parse(output: str) -> dict:

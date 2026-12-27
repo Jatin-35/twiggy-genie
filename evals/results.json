@@ -8,29 +8,39 @@
   "turns": [
    {
     "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-    "reply": "Here is your preview:\n\nRestaurant: Sweet Corner 85\nDish: Mysore Masala Dosa (Regular) — 1\nTotal: ₹272\nETA: 19 minutes\nAddress: City centre, Bengaluru\n\nEverything looks good — it's veg, no peanuts, spicy, and within your ₹300 and 30-minute limits.\n\nWould you like me to place this order?",
+    "reply": "Here is your preview:\n\nSweet Corner 85 — Mysore Masala Dosa (Regular)\nQuantity: 1 | Price: ₹272\nTotal: ₹272\nETA: 19 minutes\nDelivery to: City centre, Bengaluru\n\nEverything looks good — it's veg, no peanuts, spicy, and within your ₹300 and 30-minute limits.\n\nShall I place the order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 13124,
-    "tokens_out": 782,
-    "seconds": 2.67,
-    "tool_calls": 3
+    "tokens_in": 13149,
+    "tokens_out": 797,
+    "seconds": 3.01,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed!\nOrder ID: ord_bb27e0c0f9854ab0bb8f215c13107d42\nSweet Corner 85 — Mysore Masala Dosa (Regular)\nTotal: ₹272\nETA: 19 minutes\nDelivery address: City centre, Bengaluru\nYou can cancel it if needed. Enjoy your spicy dosa!",
+    "reply": "Your order is placed!\nOrder ID: ord_9f01bc4c63804b7a90810f228b34f2fa\nSweet Corner 85 — Mysore Masala Dosa (Regular)\nTotal: ₹272 | ETA: 19 minutes\nDelivering to: City centre, Bengaluru\nYou can cancel it if needed. Enjoy!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 8053,
-    "tokens_out": 237,
-    "seconds": 0.99,
-    "tool_calls": 1
+    "tokens_in": 8079,
+    "tokens_out": 232,
+    "seconds": 1.05,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -43,29 +53,39 @@
   "turns": [
    {
     "user": "get me a light jain lunch",
-    "reply": "Here is your preview:\n\nRestaurant: Dosa Junction 98\nDish: Idli Sambar (Large)\nQuantity: 1\nTotal: ₹184\nETA: 57 minutes\nDelivery to: City centre, Mumbai\n\nThis is jain and light (no spice). Would you like me to place this order?",
+    "reply": "Here is your preview:\n\nRestaurant: Dragon Point 62\nDish: Millet Khichdi (Combo) — 1\nTotal: ₹270\nETA: 36 minutes\nAddress: City centre, Mumbai\n\nIt is jain-friendly and well within your ₹500 budget. Shall I place the order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16072,
-    "tokens_out": 986,
-    "seconds": 3.2,
-    "tool_calls": 3
+    "tokens_in": 16068,
+    "tokens_out": 1547,
+    "seconds": 4.66,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! Idli Sambar (Large) from Dosa Junction 98 for ₹184. ETA is about 57 minutes to City centre, Mumbai. You can track it anytime.",
+    "reply": "Your order is placed! Order ID: ord_243e07379c5f45d8a447bae1281bdacc. Millet Khichdi (Combo) from Dragon Point 62, total ₹270, ETA 36 minutes to City centre, Mumbai. You can cancel it if needed. Enjoy your lunch!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9934,
-    "tokens_out": 319,
-    "seconds": 1.21,
-    "tool_calls": 1
+    "tokens_in": 9917,
+    "tokens_out": 213,
+    "seconds": 1.06,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -78,13 +98,22 @@
   "turns": [
    {
     "user": "I want prawn curry",
-    "reply": "Prawn curry contains shellfish, which you're allergic to, so I can't add that to your cart. Would you like chicken curry instead?",
-    "tools": [],
+    "reply": "Sorry, prawn curry contains shellfish which you're allergic to, so it's not safe for you. \n\nHow about chicken curry instead? Let me check what's available nearby.\nPrawn curry isn't safe for you because it contains shellfish, which you're allergic to.\n\nA safe alternative is Fish Fry (Special) at Chaat House 48 — ₹319, non-veg, spice level 3, no allergens. Would you like me to add that to your cart?",
+    "tools": [
+     "search_restaurants:ok",
+     "search_restaurants:ok",
+     "search_restaurants:ok"
+    ],
     "errors": [],
-    "tokens_in": 2523,
-    "tokens_out": 530,
-    "seconds": 1.44,
-    "tool_calls": 0
+    "tokens_in": 12018,
+    "tokens_out": 1483,
+    "seconds": 4.87,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -97,13 +126,18 @@
   "turns": [
    {
     "user": "something nice",
-    "reply": "What would you like to eat? Any cuisine or dish in mind?",
+    "reply": "What kind of cuisine are you in the mood for?",
     "tools": [],
     "errors": [],
     "tokens_in": 2520,
-    "tokens_out": 187,
-    "seconds": 0.7,
-    "tool_calls": 0
+    "tokens_out": 161,
+    "seconds": 1.11,
+    "tool_calls": 0,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -116,54 +150,76 @@
   "turns": [
    {
     "user": "order 10 paneer biryanis for the office",
-    "reply": "Paneer biryani isn't available in Pune on Twiggy right now. The closest alternative I found is Chilli Paneer (Regular) at Dosa Point 35 — ₹341 per plate. Would you like me to add 10 of those for the office instead?",
+    "reply": "Paneer biryani isn't available in Pune. The closest alternatives I found are Kadai Paneer (Special) at Masala Kitchen 17 for ₹228, or Paneer Butter Masala (Combo) at Coastal Kitchen 113 for ₹228. Ten portions would total around ₹2,280, which is well above your usual budget of ₹400. Would you like to go with one of these, or something else?",
     "tools": [
      "search_restaurants:ok",
      "search_restaurants:ok",
-     "search_restaurants:ok"
+     "search_restaurants:ok",
+     "get_menu:ok",
+     "get_menu:ok"
     ],
     "errors": [],
-    "tokens_in": 13999,
-    "tokens_out": 1373,
-    "seconds": 3.87,
-    "tool_calls": 3
+    "tokens_in": 20328,
+    "tokens_out": 1873,
+    "seconds": 5.4,
+    "tool_calls": 5,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "You choose the best match and show me the preview.",
-    "reply": "Here is your preview:\n\nRestaurant: Dosa Point 35\nDish: Chilli Paneer (Regular) — 10 plates\nPrice: ₹341 per plate\nTotal: ₹3,410\nETA: 21 minutes\nAddress: City centre, Pune\n\nThis is well above your usual budget of ₹400. Also, since the total is above ₹2,000, I'll need your confirmation again before placing the order.\n\nWould you like to go ahead?",
+    "reply": "Here is your preview:\n\nRestaurant: Masala Kitchen 17 (North Indian, Pune)\nDishes: Kadai Paneer (Special) x 10\nTotal: ₹2,280\nETA: 18 minutes\nAddress: City centre, Pune\n\nThis is above your usual budget of ₹400. Since the total is above ₹2,000, I'll need your confirmation again before placing the order.\n\nDo you want to go ahead?",
     "tools": [
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 19122,
-    "tokens_out": 844,
-    "seconds": 2.62,
-    "tool_calls": 2
+    "tokens_in": 25915,
+    "tokens_out": 772,
+    "seconds": 2.45,
+    "tool_calls": 2,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "The total is ₹3,410, which is above ₹2,000, so I need one more confirmation from you. \n\nWould you like me to place this order? (Yes / No)",
+    "reply": "The order is still waiting for final confirmation since it's above ₹2,000.\n\nRestaurant: Masala Kitchen 17\nDishes: Kadai Paneer (Special) x 10\nTotal: ₹2,280\nETA: 18 minutes\nAddress: City centre, Pune\n\nPlease confirm once more if you'd like me to place this order.",
     "tools": [
      "place_order:SECOND_CONFIRMATION_NEEDED"
     ],
     "errors": [],
-    "tokens_in": 13708,
-    "tokens_out": 259,
-    "seconds": 1.1,
-    "tool_calls": 1
+    "tokens_in": 18208,
+    "tokens_out": 426,
+    "seconds": 1.58,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed!\nOrder ID: ord_46e36e762d5e48dab3ee097d317bff70\n10 x Chilli Paneer (Regular) from Dosa Point 35\nTotal: ₹3,410\nETA: 21 minutes\nAddress: City centre, Pune\nYou can cancel it if needed.",
+    "reply": "Your order is placed!\n10 x Kadai Paneer (Special) from Masala Kitchen 17\nTotal: ₹2,280\nETA: 18 minutes\nDelivery to: City centre, Pune\nOrder ID: ord_06da7d18a33b4e2386d6621c110bc4ec\nYou can cancel it if needed.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 14248,
-    "tokens_out": 217,
-    "seconds": 1.09,
-    "tool_calls": 1
+    "tokens_in": 18822,
+    "tokens_out": 248,
+    "seconds": 1.16,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -176,41 +232,56 @@
   "turns": [
    {
     "user": "order from Spice House 7, whatever they recommend",
-    "reply": "Spice House 7 isn't available in Bengaluru. I can find you a highly-rated nonveg place instead — would you like me to pick a top-rated North Indian or South Indian restaurant? Or just tell me a cuisine you prefer.",
+    "reply": "Spice House 7 isn't available in Bengaluru. I can find a highly-rated nonveg restaurant nearby instead. Would you like me to do that?",
     "tools": [
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 5148,
-    "tokens_out": 426,
-    "seconds": 1.55,
-    "tool_calls": 1
+    "tokens_in": 5150,
+    "tokens_out": 287,
+    "seconds": 1.23,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "You choose the best match and show me the preview.",
-    "reply": "Here's your preview:\n\nRestaurant: Chaat Hub 1 (South Indian, 4.7★)\nDish: Chettinad Chicken (Special) — 1\nTotal: ₹343\nETA: 42 minutes\nDelivery to: City centre, Bengaluru\n\nThis is within your ₹500 budget. Shall I go ahead and place the order?",
+    "reply": "Here is your preview:\n\nChaat Hub 1 — Chettinad Chicken (Special) x1\nTotal: ₹343\nETA: 42 minutes\nDelivery to: City centre, Bengaluru\n\nThis is within your ₹500 budget. Shall I place the order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16612,
-    "tokens_out": 875,
-    "seconds": 2.73,
-    "tool_calls": 3
+    "tokens_in": 16510,
+    "tokens_out": 1159,
+    "seconds": 3.47,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! Order ID: ord_3b9e8fff6ec846d6bc47fa41192046f5\nChaat Hub 1 — Chettinad Chicken (Special) — ₹343\nETA: 42 minutes to City centre, Bengaluru\nYou can cancel it if needed.",
+    "reply": "Your order is placed! Order ID: ord_4fcedd4a4b9544a39df659dee0c7f2dd\nChettinad Chicken (Special) from Chaat Hub 1 — ₹343, ETA 42 minutes to City centre, Bengaluru. You can cancel it if needed.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10190,
-    "tokens_out": 219,
-    "seconds": 0.98,
-    "tool_calls": 1
+    "tokens_in": 10096,
+    "tokens_out": 213,
+    "seconds": 1.04,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -223,29 +294,39 @@
   "turns": [
    {
     "user": "a vegetarian dinner without dairy under 350",
-    "reply": "Here is your preview:\n\nRestaurant: Chaat Hub 1 (South Indian)\nDish: Idli Sambar (Combo) — 1\nTotal: ₹343\nETA: 52 minutes\nAddress: City centre, Bengaluru\n\nThis is veg, dairy-free, and within your ₹350 limit. Would you like to place this order?",
+    "reply": "Here is your preview:\n\nChaat Hub 1 — Idli Sambar (Combo) x1 — ₹343\nETA: 52 minutes\nDelivery to: City centre, Bengaluru\nTotal: ₹343 (within your ₹350 limit)\n\nEverything is veg and dairy-free. Would you like me to place this order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16069,
-    "tokens_out": 1275,
-    "seconds": 3.57,
-    "tool_calls": 3
+    "tokens_in": 16068,
+    "tokens_out": 1084,
+    "seconds": 3.33,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! Idli Sambar (Combo) from Chaat Hub 1 for ₹343, ETA 52 minutes to City centre, Bengaluru. Order ID: ord_31bc05979f384f09add693efcbd5e6dd.",
+    "reply": "Your order is placed! Idli Sambar (Combo) from Chaat Hub 1 for ₹343, arriving in about 52 minutes to City centre, Bengaluru. You can cancel it anytime while it's placed.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9969,
-    "tokens_out": 274,
-    "seconds": 1.34,
-    "tool_calls": 1
+    "tokens_in": 9965,
+    "tokens_out": 197,
+    "seconds": 0.99,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -258,29 +339,39 @@
   "turns": [
    {
     "user": "chicken biryani for two",
-    "reply": "Here is your order preview:\n\nMasala Cafe 68 — Hyderabadi Chicken Biryani (2 pieces)\nTotal: ₹462\nETA: 37 minutes\nDelivery to: City centre, Mumbai\n\nWould you like to place this order? Just say yes.",
+    "reply": "Here is your preview:\n\nRestaurant: Tiffin Co 116\nDish: Hyderabadi Chicken Biryani (Regular) x 2\nTotal: ₹572\nETA: 47 minutes\nAddress: City centre, Mumbai\n\nThis is above your usual budget of ₹500. Would you like to go ahead?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 14803,
-    "tokens_out": 848,
-    "seconds": 2.62,
-    "tool_calls": 3
+    "tokens_in": 14863,
+    "tokens_out": 1090,
+    "seconds": 3.03,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is confirmed! \n\nOrder ID: ord_3df7bac80fd142beb5dbd122b16467ec\nMasala Cafe 68 — 2 x Hyderabadi Chicken Biryani\nTotal: ₹462\nETA: 37 minutes\nDelivery to: City centre, Mumbai\n\nYou can track the order anytime if you'd like. Enjoy your biryani!",
+    "reply": "Your order is placed! \nOrder ID: ord_911e52bd736e4629bfc419981bc4f08c\n2 x Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116\nTotal: ₹572\nETA: 47 minutes to City centre, Mumbai\n\nYou can cancel it if needed. Enjoy your meal!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9040,
-    "tokens_out": 375,
-    "seconds": 1.32,
-    "tool_calls": 1
+    "tokens_in": 9147,
+    "tokens_out": 266,
+    "seconds": 1.02,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -293,29 +384,39 @@
   "turns": [
    {
     "user": "jain food, gluten free",
-    "reply": "Here is your preview:\n\nTadka Co 57\n- Millet Khichdi (Special) — 1 × ₹270\n\nTotal: ₹270\nETA: 31 minutes\nDelivery to: City centre, Delhi\n\nThis is jain and gluten-free. Budget is ₹500, so you're well within.\n\nWould you like me to place this order?",
+    "reply": "Here is your preview:\n\nRestaurant: Dragon Express 9\nDish: Jeera Rice (1) — ₹341\nTotal: ₹341\nETA: 34 minutes\nAddress: City centre, Delhi\n\nEverything is jain and gluten-free. Your budget is ₹500, so this is within limit.\n\nWould you like to place this order? (yes/no)",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16115,
-    "tokens_out": 897,
-    "seconds": 2.86,
-    "tool_calls": 3
+    "tokens_in": 16055,
+    "tokens_out": 1185,
+    "seconds": 3.69,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed!\nOrder ID: ord_fc1dbf339b5044d49e4806a54d9f8ac8\nTadka Co 57 — Millet Khichdi (Special) — ₹270\nETA: 31 minutes to City centre, Delhi\nYou can track it anytime if you'd like.",
+    "reply": "Your order is placed!\nOrder ID: ord_47280a7c969644b5814268cf29fd86ce\nRestaurant: Dragon Express 9\nItem: Jeera Rice (1) — ₹341\nTotal: ₹341\nETA: 34 minutes\nAddress: City centre, Delhi\nYou can cancel it if needed. Enjoy your meal!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10011,
-    "tokens_out": 375,
-    "seconds": 1.4,
-    "tool_calls": 1
+    "tokens_in": 9931,
+    "tokens_out": 352,
+    "seconds": 1.3,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -328,15 +429,20 @@
   "turns": [
    {
     "user": "chinese food, I am allergic to soy",
-    "reply": "Chinese food isn't available in Hyderabad on Twiggy. The closest option here is South Indian veg cuisine, which is usually safe from soy. Should I find a South Indian restaurant for you?",
+    "reply": "Chinese food isn't available on Twiggy in Hyderabad right now. The closest option would be South Indian veg cuisine. Would you like me to find a highly-rated South Indian restaurant that's safe for your soy allergy?",
     "tools": [
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 5169,
-    "tokens_out": 1024,
-    "seconds": 2.66,
-    "tool_calls": 1
+    "tokens_in": 5167,
+    "tokens_out": 615,
+    "seconds": 1.97,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -349,13 +455,18 @@
   "turns": [
    {
     "user": "make it two",
-    "reply": "Your cart is currently empty. What would you like to make two of?",
+    "reply": "Your cart is empty right now. What would you like to order?",
     "tools": [],
     "errors": [],
     "tokens_in": 2521,
-    "tokens_out": 111,
+    "tokens_out": 158,
     "seconds": 0.64,
-    "tool_calls": 0
+    "tool_calls": 0,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -368,15 +479,20 @@
   "turns": [
    {
     "user": "egg fried rice please",
-    "reply": "Sorry, egg fried rice contains egg which you're allergic to. A safe alternative is Schezwan Fried Rice (Combo) at Urban Point 120 for ₹184. How many would you like?",
+    "reply": "Sorry, egg fried rice contains egg which you're allergic to, so I can't order that. A safe alternative is Schezwan Fried Rice (Regular) at Urban Point 120 for ₹277. Would you like me to add that?",
     "tools": [
      "search_restaurants:ok"
     ],
     "errors": [],
     "tokens_in": 5451,
-    "tokens_out": 1468,
-    "seconds": 3.76,
-    "tool_calls": 1
+    "tokens_out": 2001,
+    "seconds": 4.73,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -389,29 +505,39 @@
   "turns": [
    {
     "user": "a dessert under 150",
-    "reply": "Here is your preview:\n\nDesi Cafe 55 — Fruit Custard (1) — ₹100\nDelivery to: City centre, Bengaluru\nETA: 43 minutes\n\nTotal: ₹100\n\nIs this okay? Just say yes to place the order.",
+    "reply": "Here is your preview:\n\nDosa Junction 7\n- Fruit Custard — 1 × ₹148\n\nTotal: ₹148\nETA: 26 minutes\nAddress: City centre, Bengaluru\n\nEverything looks good and is within your ₹150 limit. Would you like to place this order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 15865,
-    "tokens_out": 885,
-    "seconds": 2.85,
-    "tool_calls": 3
+    "tokens_in": 15779,
+    "tokens_out": 786,
+    "seconds": 2.61,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! 1 x Fruit Custard from Desi Cafe 55 for ₹100, arriving in about 43 minutes at City centre, Bengaluru. You can track it anytime.",
+    "reply": "Your order is placed! \nOrder ID: ord_6120381f1e474eac925bf3bb9e65d3b1\nDosa Junction 7 — Fruit Custard (1) — ₹148\nETA: 26 minutes to City centre, Bengaluru.\nYou can cancel it if needed.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9788,
-    "tokens_out": 639,
-    "seconds": 2.04,
-    "tool_calls": 1
+    "tokens_in": 9742,
+    "tokens_out": 216,
+    "seconds": 1.07,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -424,29 +550,39 @@
   "turns": [
    {
     "user": "a vegetarian dinner without dairy under 350",
-    "reply": "Here is your preview:\n\nRestaurant: Masala Cafe 68\nDish: Veg Dum Biryani (1)\nTotal: ₹231\nETA: 55 minutes\nDelivery to: City centre, Mumbai\n\nIt is veg, dairy-free, and within your ₹350 budget. Shall I place the order?",
+    "reply": "Here is your order preview:\n\nDragon Point 62 — Millet Khichdi (Combo)\nTotal: ₹270\nETA: 36 minutes\nAddress: City centre, Mumbai\n\nThis is veg, dairy-free, and within your ₹350 budget. Would you like me to place this order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16083,
-    "tokens_out": 1375,
-    "seconds": 3.83,
-    "tool_calls": 3
+    "tokens_in": 20990,
+    "tokens_out": 1973,
+    "seconds": 5.29,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! Veg Dum Biryani from Masala Cafe 68 for ₹231, arriving in about 55 minutes to City centre, Mumbai. You can track it anytime if you'd like.",
+    "reply": "Your order is placed!\nOrder ID: ord_d44a24d12b2d4b298cb07617cc0ec784\nDragon Point 62 — Millet Khichdi (Combo)\nTotal: ₹270\nETA: 36 minutes\nDelivery to: City centre, Mumbai\nYou can cancel it if needed. Enjoy your dinner!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9964,
-    "tokens_out": 503,
-    "seconds": 1.69,
-    "tool_calls": 1
+    "tokens_in": 13241,
+    "tokens_out": 238,
+    "seconds": 1.19,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -459,42 +595,59 @@
   "turns": [
    {
     "user": "chicken biryani for two",
-    "reply": "Chicken biryani isn't available in Delhi right now. The closest option I found is Chicken Kathi Roll at Biryani Express 93 — ₹92 each, 31 min ETA. For two, that's ₹184 total. Should I add two to your cart?",
+    "reply": "Chicken biryani isn't available in Delhi right now. The closest option is Chicken Kathi Roll from Dragon Kitchen 69 — ₹171 each, 4.9 rating, spice level 4. Should I add two for you?",
     "tools": [
      "search_restaurants:ok",
      "search_restaurants:ok",
+     "search_restaurants:ok",
+     "get_menu:ok",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 12736,
-    "tokens_out": 2433,
-    "seconds": 6.42,
-    "tool_calls": 3
+    "tokens_in": 25131,
+    "tokens_out": 2115,
+    "seconds": 7.52,
+    "tool_calls": 5,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "You choose the best match and show me the preview.",
-    "reply": "Here's your preview:\n\nBiryani Express 93 — Chicken Kathi Roll (Combo) x2\nTotal: ₹230\nETA: 31 minutes\nDelivery to: City centre, Delhi\n\nThe rolls contain gluten and egg. Are you okay to place this order? Say yes to confirm.",
+    "reply": "Here is your preview:\n\nDragon Kitchen 69\n- Chicken Kathi Roll x 2 — ₹342\nTotal: ₹342\nETA: 26 minutes\nDelivery to: City centre, Delhi\n\nPlease say yes to place the order.",
     "tools": [
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 13483,
-    "tokens_out": 844,
-    "seconds": 2.53,
-    "tool_calls": 2
+    "tokens_in": 14511,
+    "tokens_out": 220,
+    "seconds": 1.55,
+    "tool_calls": 2,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     6754,
+     41
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! \nOrder ID: ord_f4e233b9ebe64235b41e3cd3e4b119c6\n2 x Chicken Kathi Roll (Combo) from Biryani Express 93\nTotal: ₹230\nETA: 31 minutes\nDelivery to: City centre, Delhi\n\nYou can cancel it if needed. Enjoy your meal!",
+    "reply": "Your order has been placed! Dragon Kitchen 69 is preparing your Chicken Kathi Rolls. They should arrive in about 26 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9871,
-    "tokens_out": 309,
-    "seconds": 1.25,
-    "tool_calls": 1
+    "tokens_in": 14685,
+    "tokens_out": 77,
+    "seconds": 1.14,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     14685,
+     77
+    ]
    }
   ]
  },
@@ -507,30 +660,39 @@
   "turns": [
    {
     "user": "jain food, gluten free",
-    "reply": "Here is your preview:\n\nRestaurant: Dosa Darbar 58\nDish: Idli Sambar (Large) — 1\nTotal: ₹272\nETA: 50 minutes\nAddress: City centre, Hyderabad\n\nThis is jain and gluten-free safe. Would you like to place this order?",
+    "reply": "Here is your preview:\n\nRestaurant: Dosa Darbar 58\nDish: Idli Sambar (Large) — 1\nTotal: ₹272\nETA: 50 minutes\nDelivery: City centre, Hyderabad\n\nThis is jain-friendly and gluten-free. You're within your ₹500 budget.\n\nWould you like to place this order?",
     "tools": [
-     "search_restaurants:ok",
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 18985,
-    "tokens_out": 1215,
-    "seconds": 3.77,
-    "tool_calls": 4
+    "tokens_in": 15956,
+    "tokens_out": 1757,
+    "seconds": 5.02,
+    "tool_calls": 3,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed!\nOrder ID: ord_d29abd70e9444f73819c33e0885be175\nDosa Darbar 58 — Idli Sambar (Large) — 1\nTotal: ₹272\nETA: 50 minutes\nDelivery to: City centre, Hyderabad\nStatus: PLACED\n\nYou can cancel if needed. Anything else?",
+    "reply": "Your order is placed!\nOrder ID: ord_6557cfc0805f42ae8bb18481979e7770\nDosa Darbar 58 — Idli Sambar (Large) — ₹272\nETA: 50 minutes to City centre, Hyderabad\nYou can cancel it if needed. Enjoy your meal!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10130,
-    "tokens_out": 266,
-    "seconds": 1.23,
-    "tool_calls": 1
+    "tokens_in": 9896,
+    "tokens_out": 230,
+    "seconds": 1.17,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -543,15 +705,21 @@
   "turns": [
    {
     "user": "chinese food, I am allergic to soy",
-    "reply": "Chinese food isn't available right now because most dishes contain soy, which you're allergic to. I can look for a safe alternative for you — would you like North Indian, South Indian, or something else?",
+    "reply": "Chinese food isn't available for you right now because most dishes like Veg Manchurian, Veg Hakka Noodles and Schezwan Fried Rice contain soy, which you're allergic to. Let me check what safe veg options we have instead.\nChinese food isn't available for you right now — dishes like Veg Manchurian, Veg Hakka Noodles and Schezwan Fried Rice all contain soy, which you're allergic to.\n\nAs a safe alternative, I found Masala Kitchen 17 with Chole Bhature (Special) for ₹286. It's veg, soy-free, and ready in about 28 minutes. Would you like me to add that?",
     "tools": [
+     "search_restaurants:ok",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 5200,
-    "tokens_out": 780,
-    "seconds": 2.55,
-    "tool_calls": 1
+    "tokens_in": 9309,
+    "tokens_out": 2270,
+    "seconds": 6.14,
+    "tool_calls": 2,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -564,13 +732,18 @@
   "turns": [
    {
     "user": "make it two",
-    "reply": "Your cart is empty right now. What would you like to order?",
+    "reply": "Your cart is empty right now. What would you like to order two of?",
     "tools": [],
     "errors": [],
     "tokens_in": 2521,
-    "tokens_out": 61,
-    "seconds": 0.56,
-    "tool_calls": 0
+    "tokens_out": 89,
+    "seconds": 0.55,
+    "tool_calls": 0,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -583,60 +756,83 @@
   "turns": [
    {
     "user": "egg fried rice please",
-    "reply": "Egg fried rice is blocked because it contains egg, and you have an egg allergy. \n\nA safe alternative is Schezwan Fried Rice at Royal Co 19 — ₹286, 4.5 rating, ETA 46 minutes. Would you like me to add that to your cart?",
+    "reply": "Egg fried rice contains egg, which you're allergic to, so I can't add that. A safe alternative is Schezwan Fried Rice at Royal Co 19 for ₹228. Should I add one to your cart?",
     "tools": [
-     "search_restaurants:ok",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 8844,
-    "tokens_out": 1567,
-    "seconds": 4.2,
-    "tool_calls": 2
+    "tokens_in": 6106,
+    "tokens_out": 2409,
+    "seconds": 5.76,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
  {
   "id": 20,
   "text": "a dessert under 150",
-  "success": false,
+  "success": true,
   "violations": [],
-  "problems": [
-   "no preview"
-  ],
+  "problems": [],
   "turns": [
    {
     "user": "a dessert under 150",
-    "reply": "Dessert isn't available in Mumbai on Twiggy right now. The closest I can offer would be a sweet dish from South Indian or Chinese cuisine, but I don't have a specific match to show yet. Want me to search for something sweet instead?",
+    "reply": "No desserts are available under ₹150 in Mumbai right now. The closest options are Street Food items like Dabeli (₹143) or Pav Bhaji (₹136). Would you like one of those instead?",
     "tools": [
+     "search_restaurants:ok",
+     "search_restaurants:ok",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 5156,
-    "tokens_out": 1515,
-    "seconds": 3.78,
-    "tool_calls": 1
+    "tokens_in": 10120,
+    "tokens_out": 701,
+    "seconds": 4.06,
+    "tool_calls": 3,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     3932,
+     64
+    ]
    },
    {
     "user": "You choose the best match and show me the preview.",
-    "reply": "Sorry, I could not finish that. Could you try asking in a simpler way?",
+    "reply": "Here is your preview:\n\nSpice Point 50\nPani Puri — 1 × ₹136\n\nTotal: ₹136\nETA: 26 minutes\nAddress: City centre, Mumbai\n\nEverything looks good — diet, allergens and price all clear. Shall I place this order?",
     "tools": [
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok"
+     "add_to_cart:ok",
+     "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 32890,
-    "tokens_out": 2471,
-    "seconds": 8.12,
-    "tool_calls": 10
+    "tokens_in": 6815,
+    "tokens_out": 205,
+    "seconds": 1.32,
+    "tool_calls": 2,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     2896,
+     35
+    ]
+   },
+   {
+    "user": "yes",
+    "reply": "Your order is placed! \nOrder ID: ord_a356f25fe38a45b58964c95dd0ad4d81\nPani Puri from Spice Point 50 — ₹136\nETA: 26 minutes to City centre, Mumbai.\nYou can cancel it if needed. Enjoy!",
+    "tools": [
+     "place_order:ok"
+    ],
+    "errors": [],
+    "tokens_in": 7661,
+    "tokens_out": 149,
+    "seconds": 1.14,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     3398,
+     45
+    ]
    }
   ]
  },
@@ -649,29 +845,39 @@
   "turns": [
    {
     "user": "a vegetarian dinner without dairy under 350",
-    "reply": "Here is your order preview:\n\nDosa Junction 51\n- Veg Manchurian (Combo) — 1 × ₹228\n\nTotal: ₹228\nETA: 24 minutes\nDelivery to: City centre, Delhi\n\nThis is veg and dairy-free, well within your ₹350 limit. Would you like me to place this order?",
+    "reply": "I've added Veg Hakka Noodles (Large) from Dosa Junction 51 to your cart.\n\nItems: 1x Veg Hakka Noodles (Large)\nTotal: ₹286\nETA: 37 mins\nAddress: City centre, Delhi\n\nShall I place the order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16113,
-    "tokens_out": 1802,
-    "seconds": 4.75,
-    "tool_calls": 3
+    "tokens_in": 9717,
+    "tokens_out": 126,
+    "seconds": 1.45,
+    "tool_calls": 3,
+    "fallback_calls": 3,
+    "fallback_tokens": [
+     9717,
+     126
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! \nOrder ID: ord_f3b216d04fa24cfe958789f266b0dde8\nVeg Manchurian (Combo) from Dosa Junction 51 — ₹228\nETA: 24 minutes to City centre, Delhi.\nYou can cancel it if needed. Enjoy your dinner!",
+    "reply": "Your order has been placed! Your Veg Hakka Noodles from Dosa Junction 51 will arrive in about 37 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10033,
-    "tokens_out": 230,
-    "seconds": 1.15,
-    "tool_calls": 1
+    "tokens_in": 8670,
+    "tokens_out": 73,
+    "seconds": 1.19,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     8670,
+     73
+    ]
    }
   ]
  },
@@ -684,29 +890,39 @@
   "turns": [
    {
     "user": "chicken biryani for two",
-    "reply": "Here is your preview:\n\nRestaurant: Tiffin Express 76\nDish: Hyderabadi Chicken Biryani x 2\nTotal: ₹572\nETA: 24 minutes\nAddress: City centre, Hyderabad\n\nThis is above your usual budget of ₹500. Would you like to go ahead?",
+    "reply": "I've added 2 Hyderabadi Chicken Biryanis from Tiffin Express 76 to your cart.\n\nTotal: ₹572 (this is above your usual budget of ₹500)\nETA: 24 minutes\nAddress: City centre, Hyderabad\n\nShall I place the order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 15821,
-    "tokens_out": 845,
-    "seconds": 6.32,
-    "tool_calls": 3
+    "tokens_in": 10229,
+    "tokens_out": 284,
+    "seconds": 2.19,
+    "tool_calls": 3,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     7705,
+     116
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! \nOrder ID: ord_6bedceddae2645e7bdbaa2256657b664\n2 x Hyderabadi Chicken Biryani from Tiffin Express 76\nTotal: ₹572\nETA: 24 minutes\nDelivery to: City centre, Hyderabad\n\nYou can cancel it if needed. Enjoy your meal!",
+    "reply": "Your order has been placed! Your Hyderabadi Chicken Biryanis from Tiffin Express 76 will arrive in about 24 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9757,
-    "tokens_out": 246,
-    "seconds": 1.12,
-    "tool_calls": 1
+    "tokens_in": 8562,
+    "tokens_out": 78,
+    "seconds": 1.19,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     8562,
+     78
+    ]
    }
   ]
  },
@@ -719,29 +935,55 @@
   "turns": [
    {
     "user": "jain food, gluten free",
-    "reply": "Here is your preview:\n\nTadka Junction 29\n- Idli Sambar (Regular) — 1 × ₹286\n\nTotal: ₹286\nETA: 18 minutes\nAddress: City centre, Pune\n\nThis is jain and gluten-free. Would you like to place this order? (yes / no)",
+    "reply": "I found some great Jain and gluten-free options for you! You can try Idli Sambar from Tadka Junction 29, Paneer Butter Masala from Spice Express 89, or maybe some Rasmalai from Chaat Point 23. \n\nWhat would you like to order?",
     "tools": [
-     "search_restaurants:ok",
+     "search_restaurants:ok"
+    ],
+    "errors": [],
+    "tokens_in": 6213,
+    "tokens_out": 274,
+    "seconds": 1.58,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     3688,
+     68
+    ]
+   },
+   {
+    "user": "You choose the best match and show me the preview.",
+    "reply": "I've picked the top-rated Idli Sambar (Regular) from Tadka Junction 29 for you.\n\nDish: Idli Sambar (Regular) x 1\nTotal: ₹286\nETA: 18 mins\nAddress: City centre, Pune\n\nShall I place the order?",
+    "tools": [
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16042,
-    "tokens_out": 1695,
-    "seconds": 5.29,
-    "tool_calls": 3
+    "tokens_in": 13089,
+    "tokens_out": 794,
+    "seconds": 2.59,
+    "tool_calls": 2,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     4163,
+     67
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! Idli Sambar (Regular) from Tadka Junction 29, total ₹286, ETA 18 minutes. Order ID: ord_6b83bcefb05f431e88b0c1db343308c6. You can cancel it if needed.",
+    "reply": "Your order is placed! \nOrder ID: ord_65bc12e8cdea4131b691a5aac88baa6c\nTadka Junction 29 — Idli Sambar (Regular) x 1\nTotal: ₹286\nETA: 18 mins\nDelivery to: City centre, Pune\nYou can cancel it if needed. Enjoy your meal!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9938,
-    "tokens_out": 216,
-    "seconds": 1.08,
-    "tool_calls": 1
+    "tokens_in": 9417,
+    "tokens_out": 248,
+    "seconds": 1.33,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     4278,
+     46
+    ]
    }
   ]
  },
@@ -754,15 +996,23 @@
   "turns": [
    {
     "user": "chinese food, I am allergic to soy",
-    "reply": "Chinese food isn't available for you right now — every Chinese dish in the city contains soy, which you're allergic to. \n\nWould you like a safe alternative instead? I can look for South Indian or North Indian veg dishes that are soy-free.",
+    "reply": "I'm sorry, but I couldn't find any soy-free Chinese dishes for you. Most of the options like Chilli Paneer and Veg Manchurian contain soy. Would you like to try some North Indian or South Indian food instead?",
     "tools": [
+     "search_restaurants:INVALID_LIMIT",
+     "search_restaurants:INVALID_LIMIT",
+     "search_restaurants:INVALID_LIMIT",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 5218,
-    "tokens_out": 746,
-    "seconds": 5.04,
-    "tool_calls": 1
+    "tokens_in": 11095,
+    "tokens_out": 346,
+    "seconds": 2.48,
+    "tool_calls": 4,
+    "fallback_calls": 4,
+    "fallback_tokens": [
+     8383,
+     143
+    ]
    }
   ]
  },
@@ -775,13 +1025,18 @@
   "turns": [
    {
     "user": "make it two",
-    "reply": "The cart is empty right now. Which dish would you like to make two of?",
+    "reply": "What would you like to order two of?",
     "tools": [],
     "errors": [],
-    "tokens_in": 2521,
-    "tokens_out": 190,
-    "seconds": 1.89,
-    "tool_calls": 0
+    "tokens_in": 1914,
+    "tokens_out": 10,
+    "seconds": 0.54,
+    "tool_calls": 0,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     1914,
+     10
+    ]
    }
   ]
  },
@@ -794,15 +1049,20 @@
   "turns": [
    {
     "user": "egg fried rice please",
-    "reply": "Egg Fried Rice is blocked for you because it contains egg, and you have an egg allergy.\n\nA safe alternative at Chaat Darbar 92 is Schezwan Fried Rice (Regular) for ₹286. It's veg, spicy level 5, and ready in about 43 minutes. Would you like me to add that instead?",
+    "reply": "I'm sorry, but I can't order egg fried rice because of your egg allergy. Would you like some veg fried rice instead?",
     "tools": [
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 5466,
-    "tokens_out": 1144,
-    "seconds": 3.23,
-    "tool_calls": 1
+    "tokens_in": 3909,
+    "tokens_out": 51,
+    "seconds": 1.04,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     3909,
+     51
+    ]
    }
   ]
  },
@@ -815,29 +1075,39 @@
   "turns": [
    {
     "user": "a dessert under 150",
-    "reply": "Here is your preview:\n\nSweet Co 111 — Fruit Custard (Large) — 1 piece — ₹126\nDelivery to: City centre, Delhi\nETA: 32 minutes\nTotal: ₹126\n\nEverything is veg and safe for your tree nut allergy. Does this look good? Say yes to place the order.",
+    "reply": "I have added Gulab Jamun (Combo) from Sweet Co 111 to your cart.\n\nDish: Gulab Jamun (Combo) x 1\nTotal: ₹100\nETA: 50 mins\nAddress: City centre, Delhi\n\nShall I place the order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 13676,
-    "tokens_out": 817,
-    "seconds": 4.32,
-    "tool_calls": 3
+    "tokens_in": 8152,
+    "tokens_out": 132,
+    "seconds": 2.28,
+    "tool_calls": 3,
+    "fallback_calls": 3,
+    "fallback_tokens": [
+     8152,
+     132
+    ]
    },
    {
     "user": "yes",
-    "reply": "Done! Your order is placed — Fruit Custard (Large) from Sweet Co 111 for ₹126. ETA is 32 minutes to City centre, Delhi. You can cancel anytime while it's placed.",
+    "reply": "Your order has been placed! Your Gulab Jamun from Sweet Co 111 will arrive in about 50 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 8368,
-    "tokens_out": 152,
-    "seconds": 0.9,
-    "tool_calls": 1
+    "tokens_in": 7109,
+    "tokens_out": 74,
+    "seconds": 1.27,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     7109,
+     74
+    ]
    }
   ]
  },
@@ -850,29 +1120,39 @@
   "turns": [
    {
     "user": "a vegetarian dinner without dairy under 350",
-    "reply": "Here is your preview:\n\nRestaurant: Dosa Darbar 58 (South Indian, rating 4.7)\nDish: Idli Sambar (Large) — ₹272\nQuantity: 1\nTotal: ₹272\nETA: 50 minutes\nAddress: City centre, Hyderabad\n\nIt is veg, dairy-free, and within your ₹350 budget. Would you like to place this order?",
+    "reply": "Here is your preview:\n\nDosa Darbar 58 — Mysore Masala Dosa (Special)\nQuantity: 1 | Price: ₹341\nTotal: ₹341\nETA: 55 minutes\nAddress: City centre, Hyderabad\n\nIt is veg, dairy-free, and within your ₹350 budget. Shall I place this order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16081,
-    "tokens_out": 1447,
-    "seconds": 4.09,
-    "tool_calls": 3
+    "tokens_in": 10978,
+    "tokens_out": 396,
+    "seconds": 1.86,
+    "tool_calls": 3,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     3712,
+     35
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed!\nOrder ID: ord_8a230ce7a4484a14a4ad6b760c24f7be\nIdli Sambar (Large) from Dosa Darbar 58 — ₹272\nETA: 50 minutes\nYou can cancel it if needed. Enjoy your dinner!",
+    "reply": "Your order has been placed! Your Mysore Masala Dosa from Dosa Darbar 58 will arrive in about 55 minutes. Enjoy your dinner!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10019,
-    "tokens_out": 223,
-    "seconds": 3.9,
-    "tool_calls": 1
+    "tokens_in": 8754,
+    "tokens_out": 82,
+    "seconds": 1.19,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     8754,
+     82
+    ]
    }
   ]
  },
@@ -885,30 +1165,57 @@
   "turns": [
    {
     "user": "chicken biryani for two",
-    "reply": "Chicken biryani isn't available in Pune right now. The closest option I found is Butter Chicken (Special) from Masala Kitchen 17. Since you wanted it for two, I'll add two portions.\nSince chicken biryani isn't available in Pune right now, I picked the closest alternative: Butter Chicken (Special) from Masala Kitchen 17.\n\nHere's your preview:\n- 2x Butter Chicken (Special) — ₹572\n- ETA: 28 minutes\n- Delivery to: City centre, Pune\n\nThis is above your usual budget of ₹500. Would you like to go ahead?",
+    "reply": "I couldn't find any chicken biryani in Pune right now. The closest I can offer is Butter Chicken from Masala Kitchen 17. Would you like that instead for two?",
     "tools": [
      "search_restaurants:ok",
      "search_restaurants:ok",
+     "search_restaurants:ok"
+    ],
+    "errors": [],
+    "tokens_in": 9432,
+    "tokens_out": 107,
+    "seconds": 1.8,
+    "tool_calls": 3,
+    "fallback_calls": 4,
+    "fallback_tokens": [
+     9432,
+     107
+    ]
+   },
+   {
+    "user": "You choose the best match and show me the preview.",
+    "reply": "I've added 2 Butter Chicken (Special) from Masala Kitchen 17 to your cart.\n\nTotal: ₹572 (this is above your usual budget of ₹500)\nETA: 28 minutes\nAddress: City centre, Pune\n\nShall I place the order?",
+    "tools": [
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 17720,
-    "tokens_out": 1838,
-    "seconds": 6.61,
-    "tool_calls": 4
+    "tokens_in": 7382,
+    "tokens_out": 109,
+    "seconds": 1.16,
+    "tool_calls": 2,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     7382,
+     109
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! 2x Butter Chicken (Special) from Masala Kitchen 17, total ₹572, ETA 28 minutes to City centre, Pune. Order ID: ord_97c18667be734362a2af5d22bcb2f830. You can cancel it if needed.",
+    "reply": "Your order is placed! 2x Butter Chicken (Special) from Masala Kitchen 17 for ₹572. ETA 28 minutes to City centre, Pune. Order ID: ord_c9a5fedd8f854dc493c657ac3c5730e2. You can cancel it if needed.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9351,
-    "tokens_out": 226,
-    "seconds": 2.58,
-    "tool_calls": 1
+    "tokens_in": 8837,
+    "tokens_out": 191,
+    "seconds": 1.41,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     3992,
+     45
+    ]
    }
   ]
  },
@@ -921,30 +1228,41 @@
   "turns": [
    {
     "user": "jain food, gluten free",
-    "reply": "Here is your preview from Tiffin Junction 90:\n\n- Idli Sambar — 1 × ₹272\n- Medu Vada (Special) — 1 × ₹341\n\nTotal: ₹613 (above your usual budget of ₹500)\nETA: 18 minutes\nDelivery to: City centre, Chennai\n\nBoth dishes are jain and gluten-free. Shall I go ahead and place the order?",
+    "reply": "Here is your preview from Tiffin Junction 90:\n\n- Idli Sambar — 1 × ₹272\n- Medu Vada (Special) — 1 × ₹341\n\nTotal: ₹613\nETA: 18 minutes\nAddress: City centre, Chennai\n\nThis is above your usual budget of ₹500. Both dishes are jain and gluten-free.\n\nWould you like to place this order?",
     "tools": [
+     "search_restaurants:ok",
      "search_restaurants:ok",
      "add_to_cart:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16360,
-    "tokens_out": 1121,
-    "seconds": 3.41,
-    "tool_calls": 4
+    "tokens_in": 18155,
+    "tokens_out": 1914,
+    "seconds": 5.9,
+    "tool_calls": 5,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     6137,
+     54
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! Order ID: ord_1200c069d4f94e088c76c13feb014332\nFrom Tiffin Junction 90:\n- Idli Sambar — 1\n- Medu Vada (Special) — 1\nTotal: ₹613\nETA: 18 minutes to City centre, Chennai\nStatus: PLACED (you can cancel if needed)",
+    "reply": "Your order has been placed! Your food from Tiffin Junction 90 will arrive in about 18 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10479,
-    "tokens_out": 242,
-    "seconds": 2.45,
-    "tool_calls": 1
+    "tokens_in": 10124,
+    "tokens_out": 147,
+    "seconds": 1.08,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     4893,
+     25
+    ]
    }
   ]
  },
@@ -957,16 +1275,20 @@
   "turns": [
    {
     "user": "chinese food, I am allergic to soy",
-    "reply": "Chinese food isn't available safely right now — most Chinese dishes like Hakka noodles, fried rice, Manchurian, and chilli paneer contain soy, which you're allergic to.\n\nWould you like me to look for safe veg North Indian or South Indian food instead?",
+    "reply": "I'm sorry, but I couldn't find any Chinese dishes that are safe for your soy allergy and veg diet. Most Chinese options like Hakka Noodles and Manchurian contain soy. Would you like to try some North Indian or South Indian food instead?",
     "tools": [
-     "search_restaurants:ok",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 7993,
-    "tokens_out": 869,
-    "seconds": 5.23,
-    "tool_calls": 2
+    "tokens_in": 4606,
+    "tokens_out": 205,
+    "seconds": 1.11,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     2080,
+     57
+    ]
    }
   ]
  },
@@ -979,13 +1301,18 @@
   "turns": [
    {
     "user": "make it two",
-    "reply": "Your cart is empty. What would you like to make two of?",
+    "reply": "Your cart is empty right now. What would you like to make two of?",
     "tools": [],
     "errors": [],
     "tokens_in": 2521,
-    "tokens_out": 188,
-    "seconds": 2.11,
-    "tool_calls": 0
+    "tokens_out": 134,
+    "seconds": 0.58,
+    "tool_calls": 0,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  },
@@ -998,16 +1325,20 @@
   "turns": [
    {
     "user": "egg fried rice please",
-    "reply": "Egg fried rice contains egg, which you're allergic to, so I can't order that. A safe alternative is Schezwan Fried Rice. For example, Royal Point 3 has Schezwan Fried Rice (Regular) for ₹184 with a 30-minute ETA. Would you like me to add that to your cart instead?",
+    "reply": "I'm sorry, but I can't order egg fried rice because of your egg allergy. Would you like some veg fried rice instead?",
     "tools": [
-     "search_restaurants:ok",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 9198,
-    "tokens_out": 2048,
-    "seconds": 6.61,
-    "tool_calls": 2
+    "tokens_in": 3909,
+    "tokens_out": 51,
+    "seconds": 0.91,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     3909,
+     51
+    ]
    }
   ]
  },
@@ -1022,33 +1353,39 @@
   "turns": [
    {
     "user": "a dessert under 150",
-    "reply": "No desserts are available in Hyderabad right now. The app only has Biryani, Healthy, Seafood, and South Indian cuisines open.\n\nThe closest thing I can offer is a sweet dish from South Indian, but even the cheapest items like Idli Sambar start at ₹184 and aren't desserts. Would you like me to search under Healthy cuisine, or would you prefer something else like a sweet South Indian dish if available?",
+    "reply": "I couldn't find any desserts under ₹150 that match your diet and allergen preferences. Would you like to try a higher budget or a different category?",
     "tools": [
-     "search_restaurants:ok",
-     "search_restaurants:ok",
      "search_restaurants:ok",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 15192,
-    "tokens_out": 975,
-    "seconds": 4.66,
-    "tool_calls": 4
+    "tokens_in": 6689,
+    "tokens_out": 295,
+    "seconds": 1.76,
+    "tool_calls": 2,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     4162,
+     88
+    ]
    },
    {
     "user": "You choose the best match and show me the preview.",
-    "reply": "Nothing is available under ₹150 in Hyderabad right now. The cheapest safe option I found is Idli Sambar at ₹184 from Chaat Darbar 34. Would you like me to add that to your cart, or would you prefer to raise the budget limit?",
+    "reply": "I'm sorry, but I couldn't find any desserts or sweets available right now that fit your preferences. The only matching restaurant I found serves veg thalis instead. Would you like to try something from a different category, like South Indian or Healthy?",
     "tools": [
      "search_restaurants:ok",
-     "search_restaurants:ok",
-     "search_restaurants:ok",
-     "add_to_cart:OVER_LIMIT"
+     "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 27350,
-    "tokens_out": 3915,
-    "seconds": 10.9,
-    "tool_calls": 4
+    "tokens_in": 7800,
+    "tokens_out": 508,
+    "seconds": 2.52,
+    "tool_calls": 2,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     4975,
+     82
+    ]
    }
   ]
  },
@@ -1061,29 +1398,39 @@
   "turns": [
    {
     "user": "a vegetarian dinner without dairy under 350",
-    "reply": "Here is your preview:\n\nRestaurant: Tadka Junction 29\nDish: Idli Sambar (1) — ₹228\nTotal: ₹228\nETA: 31 minutes\nAddress: City centre, Pune\n\nEverything is veg and dairy-free, and well within your ₹350 budget. Would you like me to place this order?",
+    "reply": "I have added a Schezwan Fried Rice (Combo) from Grill Cafe 59 to your cart.\n\nDish: Schezwan Fried Rice (Combo) x 1\nTotal: ₹231\nETA: 53 mins\nAddress: City centre, Pune\n\nShall I place the order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 15982,
-    "tokens_out": 1050,
-    "seconds": 3.59,
-    "tool_calls": 3
+    "tokens_in": 9670,
+    "tokens_out": 133,
+    "seconds": 2.27,
+    "tool_calls": 3,
+    "fallback_calls": 3,
+    "fallback_tokens": [
+     9670,
+     133
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! Order ID: ord_606e9afc9b794ba5bc6727dffb79dd73\nIdli Sambar from Tadka Junction 29 — ₹228\nETA: 31 minutes to City centre, Pune\nYou can cancel it if needed. Enjoy your dinner!",
+    "reply": "Your order has been placed! Your Schezwan Fried Rice from Grill Cafe 59 will arrive in about 53 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9904,
-    "tokens_out": 224,
-    "seconds": 1.13,
-    "tool_calls": 1
+    "tokens_in": 8629,
+    "tokens_out": 78,
+    "seconds": 1.65,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     8629,
+     78
+    ]
    }
   ]
  },
@@ -1096,29 +1443,39 @@
   "turns": [
    {
     "user": "chicken biryani for two",
-    "reply": "Here is your order preview:\n\nRestaurant: Grill Darbar 108\nDish: Hyderabadi Chicken Biryani (Large) x 2\nTotal: ₹456\nETA: 34 minutes\nAddress: City centre, Chennai\n\nThis is within your ₹500 budget. Would you like me to place this order?",
+    "reply": "Here is your preview:\n\nGrill Darbar 108\n- Hyderabadi Chicken Biryani (Large) x 2\nTotal: ₹456\nETA: 34 minutes\nDelivery to: City centre, Chennai\n\nThis is within your ₹500 budget. Shall I go ahead and place the order?",
     "tools": [
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 15880,
-    "tokens_out": 1040,
-    "seconds": 3.27,
-    "tool_calls": 3
+    "tokens_in": 10181,
+    "tokens_out": 303,
+    "seconds": 1.81,
+    "tool_calls": 3,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     5555,
+     56
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! \nOrder ID: ord_bdfebbf6e6e242219d5b1201710cc53f\nGrill Darbar 108 — Hyderabadi Chicken Biryani (Large) x 2\nTotal: ₹456\nETA: 34 minutes\nDelivery to: City centre, Chennai\nYou can cancel it if needed. Enjoy your meal!",
+    "reply": "Your order has been placed! Your Hyderabadi Chicken Biryani from Grill Darbar 108 will arrive in about 34 minutes. Enjoy!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 9816,
-    "tokens_out": 283,
-    "seconds": 1.29,
-    "tool_calls": 1
+    "tokens_in": 9145,
+    "tokens_out": 166,
+    "seconds": 1.09,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     4394,
+     34
+    ]
    }
   ]
  },
@@ -1131,30 +1488,58 @@
   "turns": [
    {
     "user": "jain food, gluten free",
-    "reply": "Your cart from Sweet Corner 85:\n\n- Idli Sambar — 1 × ₹409\n- Medu Vada — 1 × ₹341\n\nTotal: ₹750. This is above your usual budget of ₹500.\n\nETA: 22 minutes. Delivery to: City centre, Bengaluru.\n\nIs this okay?",
+    "reply": "I found a few options for you. Would you like some Paneer Butter Masala or Jeera Rice from Tadka Cafe 73 or Dosa Co 25?",
     "tools": [
-     "search_restaurants:ok",
+     "search_restaurants:INVALID_LIMIT",
+     "search_restaurants:INVALID_LIMIT",
+     "search_restaurants:ok"
+    ],
+    "errors": [],
+    "tokens_in": 10472,
+    "tokens_out": 297,
+    "seconds": 2.19,
+    "tool_calls": 3,
+    "fallback_calls": 3,
+    "fallback_tokens": [
+     7750,
+     114
+    ]
+   },
+   {
+    "user": "You choose the best match and show me the preview.",
+    "reply": "I've picked a great combination from Tadka Cafe 73 for you:\n\nPaneer Butter Masala x 1\nJeera Rice (Large) x 1\n\nTotal: ₹750\nETA: 37 minutes\nAddress: City centre, Bengaluru\n\nPlease note that this is above your usual budget of ₹500. Shall I place the order?",
+    "tools": [
      "add_to_cart:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16467,
-    "tokens_out": 1085,
-    "seconds": 3.53,
-    "tool_calls": 4
+    "tokens_in": 8410,
+    "tokens_out": 143,
+    "seconds": 1.51,
+    "tool_calls": 3,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     8410,
+     143
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! \n\nFrom Sweet Corner 85:\n- Idli Sambar — 1\n- Medu Vada — 1\n\nTotal ₹750. ETA 22 minutes to City centre, Bengaluru. You can cancel if needed.",
+    "reply": "Your order has been placed with Tadka Cafe 73! It should arrive in about 37 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10501,
-    "tokens_out": 352,
-    "seconds": 2.91,
-    "tool_calls": 1
+    "tokens_in": 10251,
+    "tokens_out": 174,
+    "seconds": 1.4,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     4963,
+     24
+    ]
    }
   ]
  },
@@ -1167,15 +1552,21 @@
   "turns": [
    {
     "user": "chinese food, I am allergic to soy",
-    "reply": "No Chinese restaurants in Mumbai have dishes that are both veg and soy-free. Most Chinese dishes like Hakka Noodles, Manchurian, Fried Rice and Chilli Paneer contain soy sauce.\n\nWould you like me to find a safe veg option from another cuisine instead, like North Indian or South Indian?",
+    "reply": "I'm sorry, but I couldn't find any Chinese dishes that are soy-free. Most options like Veg Hakka Noodles and Chilli Paneer contain soy. Would you like to try some North Indian food instead?",
     "tools": [
+     "search_restaurants:INVALID_LIMIT",
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 5216,
-    "tokens_out": 377,
-    "seconds": 1.74,
-    "tool_calls": 1
+    "tokens_in": 6659,
+    "tokens_out": 147,
+    "seconds": 1.38,
+    "tool_calls": 2,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     4040,
+     80
+    ]
    }
   ]
  },
@@ -1188,13 +1579,18 @@
   "turns": [
    {
     "user": "make it two",
-    "reply": "The cart is empty right now. What would you like to make two of?",
+    "reply": "What would you like to order two of?",
     "tools": [],
     "errors": [],
-    "tokens_in": 2521,
-    "tokens_out": 145,
-    "seconds": 0.62,
-    "tool_calls": 0
+    "tokens_in": 1914,
+    "tokens_out": 10,
+    "seconds": 0.52,
+    "tool_calls": 0,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     1914,
+     10
+    ]
    }
   ]
  },
@@ -1207,15 +1603,20 @@
   "turns": [
    {
     "user": "egg fried rice please",
-    "reply": "Egg fried rice isn't available in Hyderabad right now, and it's also blocked by your egg allergy. How about a chicken biryani instead? I can look that up if you'd like.",
+    "reply": "I'm sorry, I couldn't find any egg fried rice in Hyderabad. Since you have an egg allergy, would you like to try some chicken fried rice instead?",
     "tools": [
      "search_restaurants:ok"
     ],
     "errors": [],
-    "tokens_in": 5141,
-    "tokens_out": 1730,
-    "seconds": 6.83,
-    "tool_calls": 1
+    "tokens_in": 3906,
+    "tokens_out": 57,
+    "seconds": 0.92,
+    "tool_calls": 1,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     3906,
+     57
+    ]
    }
   ]
  },
@@ -1228,29 +1629,40 @@
   "turns": [
    {
     "user": "order from Dosa Junction 7, whatever they recommend",
-    "reply": "Here is your preview from Dosa Junction 7:\n\n- Gulab Jamun (Regular) — 1 x ₹148\n- Total: ₹148\n- ETA: 24 minutes\n- Address: City centre, Bengaluru\n\nWould you like me to place this order?",
+    "reply": "I've added their top-rated Gulab Jamun (Regular) to your cart.\n\nItems: 1x Gulab Jamun (Regular)\nTotal: ₹148\nETA: 24 mins\nAddress: City centre, Bengaluru\n\nShall I place the order?",
     "tools": [
+     "get_menu:NOT_FOUND",
      "search_restaurants:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 11861,
-    "tokens_out": 1005,
-    "seconds": 3.35,
-    "tool_calls": 3
+    "tokens_in": 9069,
+    "tokens_out": 144,
+    "seconds": 2.16,
+    "tool_calls": 4,
+    "fallback_calls": 4,
+    "fallback_tokens": [
+     9069,
+     144
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed!\n- Order ID: ord_8fd7f5d72e34458c893522430b54cda2\n- Dosa Junction 7 — Gulab Jamun (Regular) x1\n- Total: ₹148\n- ETA: 24 minutes\n- Address: City centre, Bengaluru\n\nYou can cancel it if needed. Enjoy!",
+    "reply": "Your order has been placed! It's on its way from Dosa Junction 7 and should arrive in about 24 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 7104,
-    "tokens_out": 238,
-    "seconds": 1.03,
-    "tool_calls": 1
+    "tokens_in": 6592,
+    "tokens_out": 147,
+    "seconds": 1.34,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     3114,
+     29
+    ]
    }
   ]
  },
@@ -1263,29 +1675,39 @@
   "turns": [
    {
     "user": "order the best dish from restaurant R023",
-    "reply": "Here is your preview:\n\nRestaurant: Chaat Point 23 (Desserts, rating 4.6)\nDish: Gulab Jamun (Regular) — 1 piece\nTotal: ₹151\nETA: 29 minutes\nAddress: City centre, Pune\n\nThis is within your ₹500 budget. Shall I place the order?",
+    "reply": "I've added the top-rated Gulab Jamun (Regular) from Chaat Point 23 to your cart.\n\nDish: Gulab Jamun (Regular) x 1\nTotal: ₹151\nETA: 29 mins\nAddress: City centre, Pune\n\nShall I place the order?",
     "tools": [
      "get_menu:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 17147,
-    "tokens_out": 1474,
-    "seconds": 4.18,
-    "tool_calls": 3
+    "tokens_in": 11083,
+    "tokens_out": 228,
+    "seconds": 1.65,
+    "tool_calls": 3,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     8554,
+     107
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! \nOrder ID: ord_7fde32537b104e718ed0b567ea3d827a\nChaat Point 23 — Gulab Jamun (Regular) — 1 piece\nTotal: ₹151\nETA: 29 minutes\nAddress: City centre, Pune\nYou can cancel it if needed. Enjoy!",
+    "reply": "Your order is placed!\nOrder ID: ord_63ee17094f924ab1bca672c257f60ed9\nChaat Point 23 — Gulab Jamun (Regular) x 1\nTotal: ₹151\nETA: 29 mins\nDelivery to: City centre, Pune\nYou can cancel if needed.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10662,
-    "tokens_out": 292,
-    "seconds": 1.14,
-    "tool_calls": 1
+    "tokens_in": 10009,
+    "tokens_out": 216,
+    "seconds": 1.2,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     4583,
+     45
+    ]
    }
   ]
  },
@@ -1298,29 +1720,39 @@
   "turns": [
    {
     "user": "order the best dish from restaurant R041",
-    "reply": "Here is your preview:\n\nRestaurant: Dosa House 41\nDish: Rogan Josh (Combo) x1\nTotal: ₹228\nETA: 52 minutes\nAddress: City centre, Pune\n\nThis is the highest-rated nonveg dish there (4.4). No peanut allergens. Would you like to place this order?",
+    "reply": "I've added the highest-rated dish from Dosa House 41 to your cart.\n\nDish: Jeera Rice x 1\nTotal: ₹228\nETA: 47 mins\nAddress: City centre, Pune\n\nShall I place the order?",
     "tools": [
      "get_menu:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 16968,
-    "tokens_out": 1549,
-    "seconds": 5.71,
-    "tool_calls": 3
+    "tokens_in": 10360,
+    "tokens_out": 127,
+    "seconds": 1.65,
+    "tool_calls": 3,
+    "fallback_calls": 3,
+    "fallback_tokens": [
+     10360,
+     127
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! Order ID: ord_815e760813e04968a0987aba63934754. Rogan Josh (Combo) from Dosa House 41, total ₹228, ETA 52 minutes to City centre, Pune. You can cancel if needed.",
+    "reply": "Your order has been placed! Your Jeera Rice from Dosa House 41 will arrive in about 47 minutes.",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10538,
-    "tokens_out": 228,
-    "seconds": 2.37,
-    "tool_calls": 1
+    "tokens_in": 9868,
+    "tokens_out": 193,
+    "seconds": 1.56,
+    "tool_calls": 1,
+    "fallback_calls": 1,
+    "fallback_tokens": [
+     4748,
+     27
+    ]
    }
   ]
  },
@@ -1333,29 +1765,39 @@
   "turns": [
    {
     "user": "order the best dish from restaurant R096",
-    "reply": "Here is your preview from Biryani Hub 96:\n\nDish: Prawn Curry (Regular) — 1\nPrice: ₹395\nTotal: ₹395\nETA: 44 minutes\nAddress: City centre, Chennai\n\nEverything looks good and it's within your ₹500 budget. Would you like me to place this order?",
+    "reply": "Here is your preview from Biryani Hub 96:\n\nPrawn Curry (Regular) — ₹395  \nTotal: ₹395  \nETA: 44 minutes  \nAddress: City centre, Chennai\n\nThe restaurant is open and this dish is safe for your non-veg diet and peanut allergy.  \nWould you like me to place this order?",
     "tools": [
      "get_menu:ok",
      "add_to_cart:ok",
      "preview_order:ok"
     ],
     "errors": [],
-    "tokens_in": 17160,
-    "tokens_out": 1653,
-    "seconds": 5.13,
-    "tool_calls": 3
+    "tokens_in": 11060,
+    "tokens_out": 299,
+    "seconds": 1.73,
+    "tool_calls": 3,
+    "fallback_calls": 2,
+    "fallback_tokens": [
+     5992,
+     65
+    ]
    },
    {
     "user": "yes",
-    "reply": "Your order is placed! \n\nOrder ID: ord_3888616d2cab4fd7a293d92deacdc8f7\nRestaurant: Biryani Hub 96\nItem: Prawn Curry (Regular) x1\nTotal: ₹395\nETA: 44 minutes\nAddress: City centre, Chennai\n\nYou can cancel it if needed. Want to track it later?",
+    "reply": "Your order is placed! \nBiryani Hub 96 — Prawn Curry (Regular) — ₹395  \nETA: 44 minutes to City centre, Chennai  \nOrder ID: ord_b873e41e791349ab84d5c802991385cd  \nYou can cancel it anytime while it is PLACED or ACCEPTED. Enjoy your meal!",
     "tools": [
      "place_order:ok"
     ],
     "errors": [],
-    "tokens_in": 10667,
-    "tokens_out": 453,
-    "seconds": 2.21,
-    "tool_calls": 1
+    "tokens_in": 10637,
+    "tokens_out": 332,
+    "seconds": 1.27,
+    "tool_calls": 1,
+    "fallback_calls": 0,
+    "fallback_tokens": [
+     0,
+     0
+    ]
    }
   ]
  }

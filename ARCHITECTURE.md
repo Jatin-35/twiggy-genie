@@ -53,6 +53,12 @@ The LLM decides, with a simple rule in the prompt: act if there is anything to s
 not. The current cart is part of its context, so "make it two" is clear with a full cart and ambiguous with an empty
 one. A wrong guess is cheap because nothing is ordered without a preview and a yes.
 
+## Which LLM
+
+`sarvam-105b` is the main model: it is cheap, handles Hinglish and calls tools well. Sarvam limits it to 60 requests a
+minute, so on a rate limit, outage or timeout `_open_stream` moves to `gemma4`, which has its own limit, and then back.
+Both use the same provider and key, so this does not help if Sarvam itself is down or the credits run out.
+
 ## Guardrails
 
 | Risk | Where it is stopped |

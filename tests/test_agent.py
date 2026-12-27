@@ -7,8 +7,10 @@ import time
 from types import SimpleNamespace as NS
 
 import httpx
+import httpx2
 import pytest
 import uvicorn
+from openai import RateLimitError
 from sqlalchemy import select
 
 from app import agent, auth, commerce, config
@@ -37,6 +39,9 @@ class ScriptedLLM:
     def __init__(self, *steps):
         self.steps = list(steps)
         self.chat = NS(completions=self)
+
+    def with_options(self, **_):
+        return self
 
     async def create(self, messages, **_):
         step = self.steps.pop(0)
@@ -108,6 +113,27 @@ def test_stated_limits_are_enforced_even_if_the_llm_forgets_them(server):
     assert commerce.view_cart(auth.user_from_token(token).id).items == []
     events, _ = turn(token, chat, "yes that's fine", [("add_to_cart", {"dish_id": "D0001"})], [("preview_order", {})], "Preview")
     assert results(events, "preview_order")[0]["ok"]
+
+
+def test_fallback_model_takes_over_when_the_main_one_is_rate_limited(server, monkeypatch):
+    monkeypatch.setattr(config, "LLM_MODEL", "main")
+    monkeypatch.setattr(config, "LLM_FALLBACK_MODEL", "backup")
+    used = []
+
+    class Limited(ScriptedLLM):
+        async def create(self, model, messages, **rest):
+            used.append(model)
+            if model == "main":
+                request = httpx2.Request("POST", "http://llm")
+                raise RateLimitError("slow down", response=httpx2.Response(429, request=request), body=None)
+            return await super().create(messages, **rest)
+    token = auth.create_user(auth.Profile())
+    user = auth.user_from_token(token)
+
+    async def run():
+        return [e async for e in agent.chat(user, token, agent.load_conversation(user.id, None), "hi", Limited("Hello"))]
+    events = asyncio.run(run())
+    assert used == ["main", "backup"] and events[-1]["fallback_calls"] == 1
 
 
 def test_limits_survive_a_failed_turn(server):
