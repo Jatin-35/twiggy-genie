@@ -59,6 +59,21 @@ person would on the phone. No lists, labels, symbols or line breaks. For a previ
 total and minutes in one sentence, then ask for a yes. The screen shows the rest."""
 
 
+# Asking for ideas is not ordering, so such a turn gets this extra rule and no cart tools.
+IDEAS_PROMPT = """In this message the user is asking for ideas, not ordering. Search if you need to. If
+they named no dish or cuisine, search without a query or cuisine. Then name two or three different dishes
+with restaurant, price and minutes, and ask which one they want. Do not add anything to the cart."""
+ASKS_IDEAS = re.compile(r"\b(?:suggest\w*|recommend\w*|options?|available|show me (?:some|what|more|dishes|the menu)|what(?:'s| is| are)? (?:do you|can|should|else|all|there|good|the "
+                        r"(?:things|dishes|options))|kya kya|kya (?:hai|hain|milega|khau|khaun|khaye)|batao|bataiye|dikhao)\b", re.I)
+ORDERS_NOW = re.compile(r"\b(?:add|order (?:from|it|that|this|the|an?|one|two|\d+)|place (?:it|the|my|an)|make it|swap|replace|preview|you (?:choose|pick|decide)|remove|"
+                        r"cancel|cart|my order|kar do|manga do|mangwa do)\b", re.I)
+ORDER_TOOLS = {"add_to_cart", "preview_order", "place_order"}
+
+
+def only_wants_ideas(text: str) -> bool:
+    return bool(ASKS_IDEAS.search(text)) and not ORDERS_NOW.search(text)
+
+
 CLAIMS_ADDED = re.compile(r"\b(?:I(?:'ve| have)? added|added (?:it|to your cart|\d)|add kar (?:diya|di|liya)|add kiya)\b", re.I)
 CORRECTION = ("(Automatic check, not the user: you said a dish was added, but add_to_cart was not called. Call add_to_cart and "
               "preview_order now, then reply to the user without mentioning this check.)")
@@ -212,8 +227,13 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
         tools = [{"type": "function", "function": {"name": t.name, "description": t.description,
                                                    "parameters": t.input_schema}}
                  for t in (await mcp.list_tools()).tools]
+        browsing = only_wants_ideas(text)
+        if browsing:
+            tools = [t for t in tools if t["function"]["name"] not in ORDER_TOOLS]
         system = [{"role": "system", "content": f"{SYSTEM_PROMPT}\n\nCurrent facts:\n{_context(user)}"
                    + (f"\n\n{SPOKEN_PROMPT}" if spoken else "")}]
+        if browsing:
+            system[0]["content"] += f"\n\n{IDEAS_PROMPT}"
         for step in range(MAX_STEPS):
             result: dict = {}
             async for piece in _stream_completion(llm, system + _recent(messages), tools, result):
@@ -231,7 +251,7 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
                 reply["tool_calls"] = result["calls"]
             messages.append(reply)
             if not result["calls"]:
-                if CLAIMS_ADDED.search(result["text"]) and not cart_changed and not corrected:
+                if CLAIMS_ADDED.search(result["text"]) and not cart_changed and not corrected and not browsing:
                     corrected = True  # it said "added" without calling the tool: make it do the work, once
                     messages.append({"role": "user", "content": CORRECTION})
                     yield {"type": "retract"}
@@ -250,6 +270,8 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
                     refusal = _order_gate(args, usable_ids, text) if name == "place_order" else None
                     if refusal:
                         ok, output = False, json.dumps({"error": {"code": "NOT_CONFIRMED", "message": refusal}})
+                    elif browsing and name in ORDER_TOOLS:
+                        ok, output = False, json.dumps({"error": {"code": "NOT_ASKED", "message": "The user only asked for ideas. Offer two or three."}})
                     else:
                         response = await mcp.call_tool(name, args)
                         ok = not response.is_error

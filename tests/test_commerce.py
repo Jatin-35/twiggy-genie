@@ -39,6 +39,11 @@ def test_search_says_when_the_city_does_not_have_it(make_user):
     assert "Relax one filter" in commerce.search_restaurants(pune.id, "paneer", max_price=1).note
 
 
+def test_search_ignores_the_word_null(make_user):
+    u = make_user()
+    assert commerce.search_restaurants(u.id, "null", cuisine="null") == commerce.search_restaurants(u.id)
+
+
 def test_blocked_dishes_and_closed_restaurants(make_user):
     u = make_user(allergens=["peanut"])
     fails_with("DISH_BLOCKED", commerce.add_to_cart, u.id, "D0002")  # chicken

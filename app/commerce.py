@@ -71,6 +71,8 @@ def search_restaurants(user_id: str, query: str = "", cuisine: str | None = None
                        max_spice: int | None = None, diet: str | None = None,
                        exclude_allergens: list[str] | None = None, sort_by: str = "rating",
                        limit: int = 5) -> SearchResult:
+    # LLMs sometimes send the word "null" for a filter they mean to leave out
+    query, cuisine = ("" if (v or "").strip().lower() in ("null", "none", "any", "all") else v or "" for v in (query, cuisine))
     with session() as s:
         user = s.get(User, user_id)
         rules = rules_for(user, diet, exclude_allergens)

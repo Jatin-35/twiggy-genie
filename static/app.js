@@ -310,8 +310,8 @@ async function playStream(body) {
   await started;
 }
 
-// Stops after 4 quiet seconds, but only once speech was heard. Sarvam accepts at most 30 seconds per recording.
-const QUIET_MS = 4000, MAX_MS = 28000;
+// Stops after 3 quiet seconds, but only once speech was heard. Sarvam accepts at most 30 seconds per recording.
+const QUIET_MS = 3000, MAX_MS = 28000;
 function stopWhenQuiet(stream) {
   const context = new AudioContext(), analyser = context.createAnalyser(), started = Date.now();
   const samples = new Float32Array(analyser.fftSize);
