@@ -48,8 +48,7 @@ _HINGLISH = re.compile(r"\b(hai|hain|aap|aapka|aapke|aapki|kya|ka|ki|ke|ko|kar|k
 
 
 async def speak(text: str, language: str) -> AsyncIterator[bytes]:
-    """Streams MP3 as Sarvam makes it, so the voice starts sooner. Bulbul reads Hindi well only in Hindi script, so
-    Hinglish is converted before it is spoken."""
+    """Streams MP3 as Sarvam makes it, so the voice starts sooner. Hinglish is sent as it is, marked as Hindi."""
     if not config.LLM_API_KEY:
         raise AppError("VOICE_NOT_CONFIGURED", "Voice is not configured.", 503)
     text = speakable(text)
@@ -57,8 +56,6 @@ async def speak(text: str, language: str) -> AsyncIterator[bytes]:
         language = "en-IN"
         if len(_HINGLISH.findall(text)) >= 2:
             language = "hi-IN"
-            text = (await _post("transliterate", json={"input": text, "source_language_code": "hi-IN",
-                                                       "target_language_code": "hi-IN"}))["transliterated_text"]
     body = {"text": text, "target_language_code": language, "model": "bulbul:v4-flash", "speaker": config.VOICE_SPEAKER,
             "output_audio_codec": "mp3", "speech_sample_rate": 24000}  # the most the streaming API allows
     try:
