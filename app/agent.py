@@ -20,6 +20,7 @@ from .guardrails import is_clear_yes, limits_from_text
 
 MAX_STEPS = 10
 HISTORY_MESSAGES = 40
+ORDER_LIMITS = ("max_total", "max_eta_minutes")
 TAKES_LIMITS = {"search_restaurants", "get_menu", "add_to_cart", "preview_order"}
 
 SYSTEM_PROMPT = """You are Genie, the ordering assistant of Twiggy, a food delivery app in India.
@@ -58,10 +59,10 @@ def _update_limits(state: dict, text: str) -> None:
     said = limits_from_text(text)
     state["allergens"] = sorted({*state.get("allergens", []), *said["allergens"]})
     state["diet"] = said["diet"] or state.get("diet")
-    if said["max_total"]:
-        state["max_total"] = said["max_total"]
-    elif state.get("over_limit") and is_clear_yes(text):
-        state["max_total"] = None  # we told them it is above their limit and they accepted
+    if state.get("over_limit") and is_clear_yes(text):
+        state["max_total"] = state["max_eta_minutes"] = None  # we told them it is over their limit and they accepted
+    for key in ORDER_LIMITS:
+        state[key] = said[key] or state.get(key)
     state["over_limit"] = False
 
 
@@ -72,9 +73,10 @@ def _add_limits(name: str, args: dict, state: dict) -> dict:
         if state["diet"]:
             args["diet"] = state["diet"]
     if name == "preview_order":
-        args.pop("max_total", None)
-        if state.get("max_total"):
-            args["max_total"] = state["max_total"]
+        for key in ORDER_LIMITS:  # the user's words win over whatever the LLM passed
+            args.pop(key, None)
+            if state.get(key):
+                args[key] = state[key]
     return args
 
 
@@ -200,7 +202,7 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
                 elif error.get("code") == "OVER_LIMIT":
                     state["over_limit"] = True
                 elif name == "place_order" and ok:
-                    state["max_total"] = None  # the limit belonged to that order
+                    state["max_total"] = state["max_eta_minutes"] = None  # they belonged to that order
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": output})
                 yield {"type": "tool_result", "id": call["id"], "name": name, "ok": ok, "result": data}
         else:

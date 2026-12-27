@@ -193,7 +193,8 @@ async function send(text) {
         const p = ev.result;
         previewed = true;
         append(el("section", "card preview", "", el("h2", "", `Order preview: ${p.cart.restaurant_name}`), ...cartRows(p.cart),
-          el("p", "muted", `About ${p.cart.eta_minutes} min to ${p.delivery_address}`)));
+          el("p", "muted", `About ${p.cart.eta_minutes} min to ${p.delivery_address}`),
+          el("ul", "guard", "", el("strong", "", "Genie Guard checked"), ...p.checks.map((c) => el("li", "", `${c.name}: ${c.detail}`)))));
       }
       if (ev.result.error?.code === "SECOND_CONFIRMATION_NEEDED") previewed = true;
       refreshCart();

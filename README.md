@@ -60,6 +60,7 @@ python scripts/run_evals.py --url http://127.0.0.1:8000    # uses the LLM key
 | M4 Genie agent | Done |
 | M5 Guardrails in code | Done |
 | M6 Evals | EVAL_STATUS |
+| Genie Guard: safety checks shown on each preview | Done |
 | G1 Streaming with tool trace | Done |
 | G2 Preference memory | Done, from past orders ("my usual") |
 | G3 Live order tracking in chat | Done, over SSE |

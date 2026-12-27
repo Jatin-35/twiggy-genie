@@ -66,6 +66,11 @@ class Cart(BaseModel):
     eta_minutes: int | None
 
 
+class Check(BaseModel):
+    name: str
+    detail: str
+
+
 class Preview(BaseModel):
     confirmation_id: str
     expires_in_seconds: int
@@ -74,6 +79,7 @@ class Preview(BaseModel):
     total: int
     over_budget: bool
     needs_second_confirmation: bool
+    checks: list[Check]  # what the server verified, shown to the user as "Genie Guard"
     message: str
 
 

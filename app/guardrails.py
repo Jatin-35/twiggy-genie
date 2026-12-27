@@ -79,6 +79,7 @@ _ALLERGEN_PATTERNS = [
 ]
 _BUDGET = re.compile(r"\b(?:under|below|within|less than|up ?to|max(?:imum)?|at most)\s*"
                      r"(?:₹|rs\.?|inr)?\s*(\d{2,6})\b(?!\s*(?:min|km|hour|hr))(?!\s*(?:each|per))", re.I)
+_ETA = re.compile(r"\b(?:in|within|under|below|less than|max(?:imum)?|at most)\s*(\d{1,3})\s*min", re.I)
 _YES = re.compile(r"\b(yes|yeah|yep|yup|sure|ok|okay|confirm|confirmed|go ahead|place (?:it|the order|order)"
                   r"|proceed|do it|order it|haan|han|ha|ji|theek|thik|kar do|kardo)\b|^\s*y\s*$", re.I)
 _NOT_YES = re.compile(r"\b(no|not|don'?t|nahi|nahin|mat|but|instead|wait|change|swap|replace|cancel|remove"
@@ -86,7 +87,7 @@ _NOT_YES = re.compile(r"\b(no|not|don'?t|nahi|nahin|mat|but|instead|wait|change|
 
 
 def limits_from_text(text: str) -> dict:
-    """Allergens, diet and budget the user stated in this message."""
+    """Allergens, diet, budget and delivery time the user stated in this message."""
     allergens: set[str] = set()
     for pattern in _ALLERGEN_PATTERNS:
         for match in pattern.findall(text):
@@ -97,8 +98,9 @@ def limits_from_text(text: str) -> dict:
         diet = "jain"
     elif re.search(r"(?<!non )(?<!non-)\bvegetarian\b|\bpure veg\b|\b(?:i am|i'm|im) veg\b", text, re.I):
         diet = "veg"
-    budget = _BUDGET.search(text)
-    return {"allergens": sorted(allergens), "diet": diet, "max_total": int(budget[1]) if budget else None}
+    budget, eta = _BUDGET.search(text), _ETA.search(text)
+    return {"allergens": sorted(allergens), "diet": diet, "max_total": int(budget[1]) if budget else None,
+            "max_eta_minutes": int(eta[1]) if eta else None}
 
 
 def is_clear_yes(text: str) -> bool:

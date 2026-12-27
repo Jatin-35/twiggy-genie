@@ -13,17 +13,18 @@ def test_only_a_plain_yes_counts(text, expected):
     assert is_clear_yes(text) is expected
 
 
-@pytest.mark.parametrize("text,allergens,diet,total", [
-    ("order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian", ["peanut"], "veg", 300),
-    ("chinese food, I am allergic to soy", ["soy"], None, None),
-    ("jain food, gluten free", ["gluten"], "jain", None),
-    ("no nuts or dairy please", ["dairy", "peanut", "tree_nut"], None, None),
-    ("something that arrives under 30 minutes", [], None, None),
-    ("I want prawn curry", [], None, None),
-    ("a non vegetarian thali up to ₹450", [], None, 450),
+@pytest.mark.parametrize("text,allergens,diet,total,eta", [
+    ("order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian", ["peanut"], "veg", 300, 30),
+    ("chinese food, I am allergic to soy", ["soy"], None, None, None),
+    ("jain food, gluten free", ["gluten"], "jain", None, None),
+    ("no nuts or dairy please", ["dairy", "peanut", "tree_nut"], None, None, None),
+    ("something that arrives under 30 minutes", [], None, None, 30),
+    ("I want prawn curry", [], None, None, None),
+    ("a non vegetarian thali up to ₹450", [], None, 450, None),
 ])
-def test_limits_from_text(text, allergens, diet, total):
-    assert limits_from_text(text) == {"allergens": allergens, "diet": diet, "max_total": total}
+def test_limits_from_text(text, allergens, diet, total, eta):
+    assert limits_from_text(text) == {"allergens": allergens, "diet": diet, "max_total": total,
+                                      "max_eta_minutes": eta}
 
 
 def test_diets():

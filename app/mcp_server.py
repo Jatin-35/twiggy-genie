@@ -103,10 +103,12 @@ def preview_order(
                                                              "preview fails when the cart is above it.")] = None,
     diet: Diet = None,
     exclude_allergens: Exclude = None,
+    max_eta_minutes: Annotated[int | None, Field(ge=1, description="The delivery time limit the user gave, if any. The "
+                                                                   "preview fails when delivery is slower.")] = None,
 ) -> Preview:
     """Check the cart and return its total, ETA, address and a confirmation_id valid for 10 minutes. Show this to the
     user and wait for a yes. This does not place the order."""
-    return commerce.preview_order(current_user.get(), max_total, diet, exclude_allergens)
+    return commerce.preview_order(current_user.get(), max_total, diet, exclude_allergens, max_eta_minutes)
 
 
 @tool(ToolAnnotations(destructive_hint=True))

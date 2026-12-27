@@ -42,3 +42,4 @@ dialog { border:1px solid var(--line); border-radius:12px; width:min(560px,92vw)
   .app { height:auto; min-height:100dvh; grid-template-columns:1fr; } header { flex-wrap:wrap; } #who { width:100%; order:9; }
   .chat { height:78dvh; } aside { border-left:0; border-top:1px solid var(--line); }
 }
+.guard { list-style:none; margin:.7rem -1rem -1rem; padding:.7rem 1rem; background:var(--tint); border-radius:0 0 10px 10px; font-size:.88rem; } .guard li::before { content:"✓ "; color:var(--brand); font-weight:700; }

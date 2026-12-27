@@ -58,10 +58,13 @@ one. A wrong guess is cheap because nothing is ordered without a preview and a y
 | Risk | Where it is stopped |
 |---|---|
 | Allergen or diet | `_check_can_order`, on add, on preview and again on place |
-| Limits said in chat ("no peanuts", "under 300") | Read by regex and added to the tool calls by code |
+| Limits said in chat ("no peanuts", "under 300", "in 30 minutes") | Read by regex and added to the tool calls by code |
 | Prompt injection in descriptions | The `description` column is never returned by any API or tool |
 | Wrong address | `place_order` takes no address; it comes from the profile |
 | Another user's data | User comes only from the token |
+
+**Genie Guard:** `preview_order` returns the list of checks it passed, and the preview card shows them. The list is built by
+code from the dataset, so it cannot be a claim the LLM made up.
 
 ## Trade-offs
 

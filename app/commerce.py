@@ -16,7 +16,7 @@ from .db import (CartItem, Confirmation, Dish, Order, OrderEvent, OrderItem, Res
                  lock_user, session)
 from .errors import AppError
 from .guardrails import Rules, blocked_reasons, normalise_allergens, normalise_diet
-from .schemas import (Cart, CartLine, DishOut, Menu, OrderOut, Preview, RestaurantMatch, RestaurantOut,
+from .schemas import (Cart, CartLine, Check, DishOut, Menu, OrderOut, Preview, RestaurantMatch, RestaurantOut,
                       SearchResult, StatusEvent)
 
 STOP_WORDS = set("a an the some something any and or of for with me my i please order get want food dish "
@@ -210,8 +210,21 @@ def _snapshot(items: list[CartItem]) -> dict:
     return {i.dish_id: [i.quantity, i.dish.price] for i in items}
 
 
+def _checks(cart: Cart, user: User, rules: Rules, max_total: int | None, max_eta: int | None) -> list[Check]:
+    """Describe the checks that just passed. Built from the data and not by an LLM."""
+    checks = [Check(name="Diet", detail=f"Every dish is {' and '.join(rules.diets)}")] if rules.diets != ["nonveg"] else []
+    if rules.allergens:
+        checks.append(Check(name="Allergens", detail="None listed for " + ", ".join(rules.allergens).replace("_", " ")))
+    checks.append(Check(name="Restaurant", detail=f"{cart.restaurant_name} is open and delivers to {user.city}"))
+    if max_total is not None:
+        checks.append(Check(name="Price", detail=f"₹{cart.total} is within your ₹{max_total} limit"))
+    if max_eta is not None:
+        checks.append(Check(name="Time", detail=f"{cart.eta_minutes} min is within your {max_eta} min limit"))
+    return checks
+
+
 def preview_order(user_id: str, max_total: int | None = None, diet: str | None = None,
-                  exclude_allergens: list[str] | None = None) -> Preview:
+                  exclude_allergens: list[str] | None = None, max_eta_minutes: int | None = None) -> Preview:
     with session() as s:
         user = lock_user(s, user_id)
         items = _cart_items(s, user_id)
@@ -224,6 +237,9 @@ def preview_order(user_id: str, max_total: int | None = None, diet: str | None =
         if max_total is not None and cart.total > max_total:
             raise AppError("OVER_LIMIT", f"The cart is ₹{cart.total}, above the ₹{max_total} the user asked for. "
                            "Change the cart or ask the user to raise the limit.", 422, total=cart.total)
+        if max_eta_minutes is not None and cart.eta_minutes > max_eta_minutes:
+            raise AppError("OVER_LIMIT", f"Delivery takes about {cart.eta_minutes} minutes, above the {max_eta_minutes} "
+                           "the user asked for. Pick something faster or ask the user if that is fine.", 422)
         conf = Confirmation(user_id=user_id, cart_snapshot=_snapshot(items), address=user.address, total=cart.total,
                             expires_at=time.time() + config.CONFIRMATION_TTL_SECONDS)
         s.add(conf)
@@ -236,7 +252,8 @@ def preview_order(user_id: str, max_total: int | None = None, diet: str | None =
             message += f" Totals above ₹{config.HIGH_VALUE_LIMIT} need a second yes."
         return Preview(confirmation_id=conf.id, expires_in_seconds=config.CONFIRMATION_TTL_SECONDS, cart=cart,
                        delivery_address=conf.address, total=cart.total, over_budget=over_budget,
-                       needs_second_confirmation=high, message=message)
+                       needs_second_confirmation=high, message=message,
+                       checks=_checks(cart, user, rules, max_total, max_eta_minutes))
 
 
 def place_order(user_id: str, confirmation_id: str) -> OrderOut:

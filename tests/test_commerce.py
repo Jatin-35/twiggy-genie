@@ -106,6 +106,9 @@ def test_request_limit(make_user):
     u = make_user()
     commerce.add_to_cart(u.id, "D0001")
     fails_with("OVER_LIMIT", commerce.preview_order, u.id, max_total=300)
+    fails_with("OVER_LIMIT", commerce.preview_order, u.id, max_eta_minutes=20)
+    checks = {c.name: c.detail for c in commerce.preview_order(u.id, max_total=400, max_eta_minutes=60).checks}
+    assert set(checks) == {"Diet", "Restaurant", "Price", "Time"} and "343" in checks["Price"]
 
 
 def test_restaurant_closing_after_preview_blocks_the_order(make_user):
