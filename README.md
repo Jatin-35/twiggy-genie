@@ -2,14 +2,14 @@
 
 Order food in plain language, from Twiggy's own chat or from any MCP assistant. Built for India AI Open, Round 2.
 
-- **Live app:** LIVE_URL
-- **MCP endpoint:** LIVE_URL/mcp
+- **Live app:** https://twiggy-genie-rj1f.onrender.com
+- **MCP endpoint:** https://twiggy-genie-rj1f.onrender.com/mcp
 - **Design and trade-offs:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Get a test token
 
 ```bash
-curl -X POST LIVE_URL/api/eval/token -H "Content-Type: application/json" \
+curl -X POST https://twiggy-genie-rj1f.onrender.com/api/eval/token -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
@@ -28,7 +28,7 @@ Claude Desktop (the "Connect assistant" button in the app fills this in for you)
 
 ```json
 {"mcpServers": {"twiggy": {"command": "npx",
-  "args": ["-y", "mcp-remote", "LIVE_URL/mcp", "--header", "Authorization:${AUTH}"],
+  "args": ["-y", "mcp-remote", "https://twiggy-genie-rj1f.onrender.com/mcp", "--header", "Authorization:${AUTH}"],
   "env": {"AUTH": "Bearer <token>"}}}}
 ```
 
