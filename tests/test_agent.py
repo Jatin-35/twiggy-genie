@@ -163,6 +163,10 @@ def test_http_auth_and_isolation(server):
         assert a.get("/api/profile").json()["allergens"] == ["peanut", "tree_nut"]
         assert a.post("/api/auth/signup", json=body).status_code == 409
         assert b.post("/api/auth/login", json={"email": body["email"], "password": "wrong"}).status_code == 401
+        assert b.post("/api/auth/login", json={"email": auth.DEMO_EMAIL, "password": auth.DEMO_PASSWORD}).status_code == 200
+        b.cookies.clear()
+        nulls = {"diet": "veg", "allergens": None, "city": "Pune", "budget": None}
+        assert b.post("/api/eval/token", json=nulls).status_code == 200
         chat_id = agent.load_conversation(auth.user_from_token(a.cookies["session"]).id, None).id
         token = b.post("/api/eval/token", json={"diet": "veg", "allergens": [], "city": "Pune", "budget": 500}).json()["token"]
         r = b.post("/api/chat", json={"message": "hi", "conversation_id": chat_id}, headers={"Authorization": f"Bearer {token}"})

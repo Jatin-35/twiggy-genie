@@ -16,7 +16,8 @@ curl -X POST LIVE_URL/api/eval/token -H "Content-Type: application/json" \
 This creates a fresh user and returns `{"token": "..."}`. Send it to `/mcp` as `Authorization: Bearer <token>`.
 Diets: `veg`, `jain`, `eggetarian`, `nonveg`. Allergens: `dairy`, `egg`, `gluten`, `peanut`, `shellfish`, `soy`, `tree_nut`.
 
-**Test login for the web app:** use "Create an account" with any email. No email is sent.
+**Test login for the web app:** `demo@twiggy.example` with password `twiggy-demo` (vegetarian, peanut allergy, Bengaluru).
+Everyone shares this account, so for a private cart use "Create an account" with any email. No email is sent.
 
 ## Connect an MCP client
 

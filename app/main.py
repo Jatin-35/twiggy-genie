@@ -24,6 +24,7 @@ from .schemas import Cart, Menu, OrderOut, Preview, SearchResult
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await asyncio.to_thread(init_db)
+    await asyncio.to_thread(auth.ensure_demo_user)
     task = asyncio.create_task(simulator.run())
     async with mcp.session_manager.run():
         yield

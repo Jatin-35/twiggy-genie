@@ -10,7 +10,7 @@ import re
 import secrets
 import time
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import delete, func, select
 
 from .db import Restaurant, Token, User, new_id, session
@@ -18,6 +18,7 @@ from .errors import AppError
 from .guardrails import normalise_allergens, normalise_diet
 
 TOKEN_DAYS = 45
+DEMO_EMAIL, DEMO_PASSWORD = "demo@twiggy.example", "twiggy-demo"  # public on purpose
 CITIES = {"bengaluru": "Bengaluru", "bangalore": "Bengaluru", "mumbai": "Mumbai", "delhi": "Delhi",
           "new delhi": "Delhi", "hyderabad": "Hyderabad", "chennai": "Chennai", "pune": "Pune"}
 
@@ -28,6 +29,11 @@ class Profile(BaseModel):
     city: str = "Bengaluru"
     budget: int = Field(500, ge=1, le=100_000)
     address: str | None = Field(None, max_length=200)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _null_means_default(cls, data):
+        return {k: v for k, v in data.items() if v is not None} if isinstance(data, dict) else data
 
     @field_validator("diet")
     @classmethod
@@ -112,6 +118,15 @@ def create_user(profile: Profile, email: str | None = None, name: str = "Eval us
         s.add(user)
         s.flush()
         return issue_token(s, user.id)
+
+
+def ensure_demo_user() -> None:
+    """The public test login from the README."""
+    with session() as s:
+        exists = s.scalar(select(User.id).where(User.email == DEMO_EMAIL))
+    if not exists:
+        create_user(Profile(diet="veg", allergens=["peanut"], city="Bengaluru", address="12 MG Road, Bengaluru"),
+                    DEMO_EMAIL, "Demo", DEMO_PASSWORD)
 
 
 def login(email: str, password: str) -> str:
