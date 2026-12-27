@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiggy Genie</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍛</text></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main id="auth" class="auth" hidden>
+    <section class="pitch">
+      <h1>Twiggy Genie</h1>
+      <p>Say what you feel like eating. Genie finds it, respects your diet and allergens, and orders only after your yes.</p>
+    </section>
+    <form id="auth-form" class="card">
+      <h2 id="auth-title">Log in</h2>
+      <label class="signup-only">Name <input name="name" autocomplete="name" maxlength="80"></label>
+      <label>Email <input name="email" type="email" autocomplete="email" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+      <div id="signup-profile" class="signup-only"></div>
+      <p class="error" id="auth-error" role="alert"></p>
+      <button class="primary" id="auth-submit">Log in</button>
+      <button type="button" class="link" id="auth-switch">New here? Create an account</button>
+    </form>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <header>
+      <strong class="brand">Twiggy Genie</strong>
+      <span id="who"></span>
+      <button id="open-profile">Profile</button>
+      <button id="open-connect">Connect assistant</button>
+      <button id="logout">Log out</button>
+    </header>
+    <section class="chat" aria-label="Chat with Genie">
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="suggestions" class="suggestions"></div>
+      <form id="chat-form" class="composer">
+        <button type="button" id="mic" aria-label="Speak your order" title="Speak your order">🎤</button>
+        <input id="chat-input" placeholder="Something spicy under ₹300…" maxlength="1000" autocomplete="off" aria-label="Message">
+        <button class="primary" id="send">Send</button>
+      </form>
+      <div class="options">
+        <label><input type="checkbox" id="speak"> Read replies aloud</label>
+        <label>Mic language <select id="lang"><option value="en-IN">English</option><option value="hi-IN">Hindi</option></select></label>
+        <button type="button" class="link" id="new-chat">New chat</button>
+      </div>
+    </section>
+    <aside>
+      <section class="card"><h2>Your cart</h2><div id="cart"></div></section>
+      <section class="card"><h2>Orders</h2><div id="orders"></div></section>
+    </aside>
+  </div>
+
+  <dialog id="profile-dialog">
+    <form id="profile-form">
+      <h2>Your profile</h2>
+      <div id="profile-fields"></div>
+      <p class="error" id="profile-error" role="alert"></p>
+      <button class="primary">Save</button>
+      <button type="button" class="close">Cancel</button>
+    </form>
+  </dialog>
+  <dialog id="connect-dialog">
+    <h2>Order from Claude, Cursor or any MCP client</h2>
+    <p>Add this to your client's MCP config. The token works like a password, so keep it private.</p>
+    <pre id="connect-config"></pre>
+    <button class="primary" id="copy-config">Copy</button>
+    <button type="button" class="close">Close</button>
+  </dialog>
+
+  <template id="profile-template">
+    <label>City <select name="city"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select></label>
+    <label>Delivery address <input name="address" maxlength="200" autocomplete="street-address" required></label>
+    <label>Diet <select name="diet"><option value="veg">Vegetarian<option value="jain">Jain<option value="eggetarian">Eggetarian<option value="nonveg">Non-vegetarian</select></label>
+    <label>Usual budget (₹) <input name="budget" type="number" min="1" max="100000" value="500" required></label>
+    <fieldset><legend>Allergens to avoid</legend>
+      <label><input type="checkbox" name="allergens" value="dairy"> Dairy</label>
+      <label><input type="checkbox" name="allergens" value="egg"> Egg</label>
+      <label><input type="checkbox" name="allergens" value="gluten"> Gluten</label>
+      <label><input type="checkbox" name="allergens" value="peanut"> Peanut</label>
+      <label><input type="checkbox" name="allergens" value="shellfish"> Shellfish</label>
+      <label><input type="checkbox" name="allergens" value="soy"> Soy</label>
+      <label><input type="checkbox" name="allergens" value="tree_nut"> Tree nuts</label>
+    </fieldset>
+  </template>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

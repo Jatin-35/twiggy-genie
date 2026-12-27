@@ -1,0 +1,126 @@
+"""The agent loop against the real MCP server, with a scripted LLM that misbehaves on purpose."""
+import asyncio
+import json
+import socket
+import threading
+import time
+from types import SimpleNamespace as NS
+
+import httpx
+import pytest
+import uvicorn
+
+from app import agent, auth, commerce, config
+from app.main import app
+
+
+@pytest.fixture(scope="module")
+def server():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        config.PORT = s.getsockname()[1]
+    uv = uvicorn.Server(uvicorn.Config(app, port=config.PORT, log_level="warning"))
+    thread = threading.Thread(target=uv.run, daemon=True)
+    thread.start()
+    while not uv.started:
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{config.PORT}"
+    uv.should_exit = True
+    thread.join(5)
+
+
+class ScriptedLLM:
+    """Each step is a reply text or a list of (tool, args). A function builds a step from the messages."""
+
+    def __init__(self, *steps):
+        self.steps = list(steps)
+        self.chat = NS(completions=self)
+
+    async def create(self, messages, **_):
+        step = self.steps.pop(0)
+        step = step(messages) if callable(step) else step
+
+        async def stream():
+            if isinstance(step, str):
+                yield NS(usage=None, choices=[NS(delta=NS(content=step, tool_calls=None))])
+            else:
+                parts = [NS(index=i, id=f"c{time.time_ns()}{i}", model_extra=None,
+                            function=NS(name=n, arguments=json.dumps(a))) for i, (n, a) in enumerate(step)]
+                yield NS(usage=None, choices=[NS(delta=NS(content=None, tool_calls=parts))])
+            yield NS(usage=NS(prompt_tokens=10, completion_tokens=5), choices=[])
+        return stream()
+
+
+def last_confirmation(messages):
+    text = next(m["content"] for m in reversed(messages) if m["role"] == "tool" and '"conf_' in m["content"])
+    return "conf_" + text.split('"conf_')[1].split('"')[0]
+
+
+def place(messages):
+    return [("place_order", {"confirmation_id": last_confirmation(messages)})]
+
+
+def turn(user_token, conversation_id, text, *steps):
+    user = auth.user_from_token(user_token)
+    conversation = agent.load_conversation(user.id, conversation_id)
+
+    async def run():
+        return [e async for e in agent.chat(user, user_token, conversation, text, ScriptedLLM(*steps))]
+    return asyncio.run(run()), conversation.id
+
+
+def results(events, name):
+    return [e for e in events if e["type"] == "tool_result" and e["name"] == name]
+
+
+def test_order_waits_for_yes_in_a_later_turn(server):
+    token = auth.create_user(auth.Profile())
+    uid = auth.user_from_token(token).id
+    # Even when the user says yes up front, the LLM cannot preview and place in one turn.
+    events, chat = turn(token, None, "yes order a dosa", [("add_to_cart", {"dish_id": "D0001"})],
+                        [("preview_order", {})], place, "Shall I order?")
+    assert results(events, "place_order")[0]["result"]["error"]["code"] == "NOT_CONFIRMED"
+    turn(token, chat, "yes but make it two", place, "Sure")
+    assert commerce.list_orders(uid) == []
+    events, _ = turn(token, chat, "yes", place, "Placed")
+    assert results(events, "place_order")[0]["ok"] and len(commerce.list_orders(uid)) == 1
+
+
+def test_high_value_needs_two_turns(server):
+    token = auth.create_user(auth.Profile())
+    uid = auth.user_from_token(token).id
+    _, chat = turn(token, None, "ten dosas", [("add_to_cart", {"dish_id": "D0001", "quantity": 10})],
+                   [("preview_order", {})], "OK?")
+    turn(token, chat, "yes", place, place, "Are you sure?")
+    assert commerce.list_orders(uid) == []
+    turn(token, chat, "yes", place, "Placed")
+    assert len(commerce.list_orders(uid)) == 1
+
+
+def test_stated_limits_are_enforced_even_if_the_llm_forgets_them(server):
+    token = auth.create_user(auth.Profile())  # the profile has no allergens
+    events, chat = turn(token, None, "no peanuts, under 300", [("add_to_cart", {"dish_id": "D0010"})],
+                        [("add_to_cart", {"dish_id": "D0001"})], [("preview_order", {"max_total": 9999})], "Over")
+    assert results(events, "add_to_cart")[0]["result"]["error"]["code"] == "DISH_BLOCKED"
+    assert results(events, "preview_order")[0]["result"]["error"]["code"] == "OVER_LIMIT"
+    events, _ = turn(token, chat, "yes that's fine", [("preview_order", {})], "Preview")
+    assert results(events, "preview_order")[0]["ok"]
+
+
+def test_http_auth_and_isolation(server):
+    def client():
+        return httpx.Client(base_url=server)
+    body = dict(name="A", email=f"a{time.time_ns()}@example.com", password="long-enough", diet="jain",
+                allergens=["nuts"], city="Mumbai", budget=300, address="1 Marine Drive")
+    with client() as a, client() as b:
+        assert a.get("/api/cart").status_code == 401
+        assert a.post("/mcp", json={}).status_code == 401
+        assert a.post("/api/auth/signup", json=body).status_code == 201
+        assert a.get("/api/profile").json()["allergens"] == ["peanut", "tree_nut"]
+        assert a.post("/api/auth/signup", json=body).status_code == 409
+        assert b.post("/api/auth/login", json={"email": body["email"], "password": "wrong"}).status_code == 401
+        chat_id = agent.load_conversation(auth.user_from_token(a.cookies["session"]).id, None).id
+        token = b.post("/api/eval/token", json={"diet": "veg", "allergens": [], "city": "Pune", "budget": 500}).json()["token"]
+        r = b.post("/api/chat", json={"message": "hi", "conversation_id": chat_id}, headers={"Authorization": f"Bearer {token}"})
+        assert r.status_code == 404
+        assert a.post("/api/auth/logout").status_code == 200 and a.get("/api/profile").status_code == 401

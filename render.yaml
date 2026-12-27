@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # One worker: the simulator and the rate limiter live in this process.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /healthz
+    envVars:
+      - { key: PYTHON_VERSION, value: 3.11.9 }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: LLM_API_KEY, sync: false }
+      - { key: LLM_MODEL, sync: false }
+      - { key: LLM_BASE_URL, sync: false }
