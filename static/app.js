@@ -37,6 +37,8 @@ function setMode(signup) {
   $("auth-form").elements.name.required = signup;
   $("auth-title").textContent = $("auth-submit").textContent = signup ? "Create account" : "Log in";
   $("auth-switch").textContent = signup ? "Have an account? Log in" : "New here? Create an account";
+  $("auth-form").elements.password.autocomplete = signup ? "new-password" : "current-password";
+  $("try-demo").hidden = signup;
   $("auth-error").textContent = "";
 }
 $("auth-switch").onclick = () => setMode(!signingUp);
@@ -44,11 +46,20 @@ $("auth-form").onsubmit = async (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
   const login = { email: f.get("email"), password: f.get("password") };
+  $("auth-submit").disabled = $("try-demo").disabled = true;
+  $("auth-submit").textContent = "One moment…";
   try {
     if (signingUp) await api("/api/auth/signup", "POST", { ...login, name: f.get("name"), ...readProfile(e.target) });
     else await api("/api/auth/login", "POST", login);
     await start();
   } catch (err) { $("auth-error").textContent = err.message; }
+  $("auth-submit").disabled = $("try-demo").disabled = false;
+  $("auth-submit").textContent = $("auth-title").textContent;
+};
+$("try-demo").onclick = () => { // the shared account from the README
+  const form = $("auth-form");
+  form.elements.email.value = "demo@twiggy.example"; form.elements.password.value = "twiggy-demo";
+  form.requestSubmit();
 };
 $("logout").onclick = async () => { await api("/api/auth/logout", "POST"); location.reload(); };
 
@@ -69,7 +80,7 @@ $("profile-form").onsubmit = async (e) => {
 };
 function showProfile(p) {
   profile = p;
-  $("who").textContent = `${p.name}, ${p.city}, ${p.diet}${p.allergens.length ? ", no " + p.allergens.map(words).join(", ") : ""}`;
+  $("who").replaceChildren(...[p.name, p.city, p.diet, ...p.allergens.map((a) => "no " + words(a))].map((text) => el("span", "", text)));
 }
 document.querySelectorAll("dialog .close").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
 
@@ -142,6 +153,12 @@ function watchOrders() {
 }
 
 // ---- Chat ----
+const TOOLS = { search_restaurants: ["Searching restaurants", "Searched restaurants"], get_menu: ["Reading the menu", "Read the menu"],
+  add_to_cart: ["Updating your cart", "Updated your cart"], view_cart: ["Checking your cart", "Checked your cart"],
+  preview_order: ["Checking the order", "Checked the order"], place_order: ["Placing the order", "Placed the order"],
+  track_order: ["Tracking the order", "Tracked the order"], cancel_order: ["Cancelling the order", "Cancelled the order"] };
+function toolLine(box, name, text) { box.querySelector("summary").replaceChildren(text, el("code", "", name)); }
+
 function append(node) {
   $("messages").append(node);
   $("messages").scrollTop = $("messages").scrollHeight;
@@ -155,6 +172,7 @@ function suggest(list) {
     b.onclick = () => send(text);
     return b;
   }));
+  $("messages").scrollTop = $("messages").scrollHeight; // the buttons make the list shorter
 }
 
 function welcome() {
@@ -170,8 +188,9 @@ $("new-chat").onclick = () => { if (!busy) welcome(); };
 async function send(text, byVoice = false) {
   text = text.trim();
   if (!text || busy) return;
-  busy = true; $("send").disabled = true; $("chat-input").value = ""; suggest([]);
-  player.pause();
+  busy = true; $("send").disabled = $("mic").disabled = true; $("chat-input").value = ""; suggest([]);
+  stopSpeaking();
+  if (byVoice) setStage("thinking", "Genie is thinking…");
   addMessage("user", text);
   let bubble = null, spoken = "", previewed = false;
   const waiting = append(el("p", "muted", "Genie is thinking…"));
@@ -188,10 +207,12 @@ async function send(text, byVoice = false) {
       bubble = null; spoken = "";
     } else if (ev.type === "tool_call") {
       bubble = null; spoken = ""; // read aloud only what comes after the last tool call
-      traces[ev.id] = append(el("details", "tool", "", el("summary", "", `${ev.name} …`), el("pre", "", JSON.stringify(ev.args, null, 2))));
+      traces[ev.id] = append(el("details", "tool", "", el("summary"), el("pre", "", JSON.stringify(ev.args, null, 2))));
+      toolLine(traces[ev.id], ev.name, TOOLS[ev.name][0] + "…");
+      if (byVoice) setStage("thinking", TOOLS[ev.name][0] + "…");
     } else if (ev.type === "tool_result") {
       const box = traces[ev.id];
-      box.querySelector("summary").textContent = ev.ok ? `${ev.name}: done` : `${ev.name}: ${ev.result.error?.message || "failed"}`;
+      toolLine(box, ev.name, ev.ok ? TOOLS[ev.name][1] : ev.result.error?.message || "Failed");
       box.classList.toggle("bad", !ev.ok);
       box.append(el("pre", "", JSON.stringify(ev.result, null, 2)));
       if (ev.name === "preview_order" && ev.ok) {
@@ -221,29 +242,53 @@ async function send(text, byVoice = false) {
   waiting.remove();
   if (previewed) suggest(["Yes, place the order", "Make it two", "Something less spicy instead"]);
   if ((byVoice || $("speak").checked) && spoken) speak(spoken);
-  busy = false; $("send").disabled = false; $("chat-input").focus();
+  else if (byVoice) setStage(null);
+  busy = false; $("send").disabled = $("mic").disabled = false; $("chat-input").focus();
 }
 $("chat-form").onsubmit = (e) => { e.preventDefault(); send($("chat-input").value); };
 
 // ---- Voice: record, transcribe on the server, chat, then play the reply ----
 const player = new Audio();
 const HINT = $("mic-hint").textContent;
-let voiceLanguage = "en-IN", recorder = null;
+let voiceLanguage = "en-IN", recorder = null, stage = null;
+
+// Shows which step the voice order is at. null hides the panel.
+const STAGES = ["listening", "understanding", "thinking", "speaking"];
+function setStage(next, text = "", note = "") {
+  stage = next;
+  $("voice").hidden = !next;
+  $("voice").dataset.stage = next;
+  [...$("stages").children].forEach((li, n) => (li.className = n < STAGES.indexOf(next) ? "done" : n === STAGES.indexOf(next) ? "now" : ""));
+  $("voice-text").textContent = text; $("voice-note").textContent = note;
+  $("voice-cancel").hidden = next !== "listening";
+  $("voice-main").hidden = next !== "listening" && next !== "speaking";
+  $("voice-main").textContent = next === "speaking" ? "Stop" : "Send now";
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+$("voice-main").onclick = () => (stage === "speaking" ? stopSpeaking() : recorder?.stop());
+$("voice-cancel").onclick = () => { if (recorder) { recorder.cancelled = true; recorder.stop(); } };
+player.onplaying = () => { if (stage === "speaking") setStage("speaking", "Genie is speaking", "Tap the mic to reply"); };
+player.onended = () => { if (stage === "speaking") setStage(null); };
 
 let speech = null; // the reply being spoken, so that it can be cut off
-function stopSpeaking() { speech?.abort(); player.pause(); }
+function stopSpeaking() { speech?.abort(); player.pause(); if (stage === "speaking") setStage(null); }
 
 async function speak(text) {
   stopSpeaking();
   if (recorder) return; // the user is already talking again
   const { signal } = speech = new AbortController();
+  setStage("speaking", "Preparing the voice…");
   try {
     const res = await fetch("/api/voice/speak", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, language: voiceLanguage }) });
     if (!res.ok) throw new Error();
     URL.revokeObjectURL(player.src);
     if (window.MediaSource?.isTypeSupported("audio/mpeg")) await playStream(res.body);
     else { player.src = URL.createObjectURL(await res.blob()); await player.play(); }
-  } catch { if (!signal.aborted) $("mic-hint").textContent = "Could not play the voice reply."; }
+  } catch {
+    if (signal.aborted) return;
+    setStage(null);
+    $("mic-hint").textContent = "Could not play the voice reply.";
+  }
 }
 
 // Plays the audio while it is still arriving.
@@ -276,6 +321,9 @@ function stopWhenQuiet(stream) {
     analyser.getFloatTimeDomainData(samples);
     const volume = Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
     if (volume > 0.01) heardAt = Date.now();
+    const quiet = heardAt ? Date.now() - heardAt : 0;
+    $("voice").style.setProperty("--level", Math.min(1, volume * 9));
+    $("voice-note").textContent = quiet > 1000 ? `Sending in ${Math.max(1, Math.ceil((QUIET_MS - quiet) / 1000))}…` : heardAt ? "I can hear you" : "Speak now";
     if ((heardAt && Date.now() - heardAt > QUIET_MS) || Date.now() - started > MAX_MS) recorder?.stop();
   }, 100);
   return () => { clearInterval(timer); context.close(); };
@@ -286,31 +334,36 @@ $("mic").onclick = async () => {
   if (recorder) return recorder.stop();
   if (busy) return;
   stopSpeaking();
+  setStage("listening", "Starting the mic…");
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch { return addMessage("failed", "Allow microphone access to speak your order."); }
+  catch { setStage(null); return addMessage("failed", "Allow microphone access to speak your order."); }
   const chunks = [], cleanUp = stopWhenQuiet(stream);
   recorder = new MediaRecorder(stream);
   recorder.ondataavailable = (e) => chunks.push(e.data);
   recorder.onstop = async () => {
-    const audio = new Blob(chunks, { type: recorder.mimeType });
+    const audio = new Blob(chunks, { type: recorder.mimeType }), { cancelled } = recorder;
     cleanUp(); stream.getTracks().forEach((track) => track.stop());
     recorder = null;
-    $("mic").classList.remove("on"); $("mic").disabled = true;
-    $("mic-hint").textContent = "Understanding…";
+    $("mic").classList.remove("on");
+    if (cancelled) return setStage(null);
+    $("mic").disabled = true;
+    setStage("understanding", "Understanding what you said…");
+    let text = "", problem = "I did not hear anything. Please try again.";
     try {
       const res = await fetch("/api/voice/transcribe", { method: "POST", headers: { "Content-Type": audio.type }, body: audio });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error?.message);
-      voiceLanguage = data.language;
-      if (data.text) send(data.text, true);
-      else addMessage("failed", "I did not hear anything. Please try again.");
-    } catch (err) { addMessage("failed", err.message || "Voice is not available right now. Please type instead."); }
+      voiceLanguage = data.language; text = data.text;
+    } catch (err) { problem = err.message || "Voice is not available right now. Please type instead."; }
     $("mic").disabled = false; $("mic-hint").textContent = HINT;
+    if (text && !busy) return send(text, true);
+    setStage(null);
+    if (!text) addMessage("failed", problem);
   };
   recorder.start();
   $("mic").classList.add("on");
-  $("mic-hint").textContent = "Listening… tap the mic again when you are done";
+  setStage("listening", "Listening");
 };
 
 async function start() {
