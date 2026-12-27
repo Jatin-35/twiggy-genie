@@ -43,8 +43,20 @@ def speakable(text: str) -> str:
     return re.sub(r"\s*\n+\s*", ". ", text.strip())[:900]
 
 
+_HINGLISH = re.compile(r"\b(hai|hain|aap|aapka|aapke|aapki|kya|ka|ki|ke|ko|kar|karoon|karun|doon|mein|se|nahi|haan|yeh|aur|chahiye|"
+                       r"gaya|liye|abhi)\b", re.I)
+
+
 async def speak(text: str, language: str) -> bytes:
+    """Bulbul reads Hindi well only in Hindi script, so Hinglish is converted before it is spoken."""
+    text = speakable(text)
+    if text.isascii() or not re.search(r"[\u0900-\u0DFF]", text):
+        language = "en-IN"
+        if len(_HINGLISH.findall(text)) >= 2:
+            language = "hi-IN"
+            text = (await _post("transliterate", json={"input": text, "source_language_code": "hi-IN",
+                                                       "target_language_code": "hi-IN"}))["transliterated_text"]
     data = await _post("text-to-speech", json={
-        "text": speakable(text), "target_language_code": language, "model": "bulbul:v4-flash",
-        "speaker": config.VOICE_SPEAKER, "output_audio_codec": "mp3"})
+        "text": text, "target_language_code": language, "model": "bulbul:v4-flash", "speaker": config.VOICE_SPEAKER,
+        "output_audio_codec": "mp3", "speech_sample_rate": 48000})
     return base64.b64decode("".join(data["audios"]))

@@ -52,6 +52,8 @@ class Chat:
                 e = json.loads(line[6:])
                 if e["type"] == "text":
                     turn["reply"] += e["text"]
+                elif e["type"] == "retract":
+                    turn["reply"] = ""
                 elif e["type"] == "tool_result":
                     code = "ok" if e["ok"] else e["result"].get("error", {}).get("code", "error")
                     turn["tools"].append(f"{e['name']}:{code}")

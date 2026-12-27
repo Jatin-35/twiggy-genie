@@ -218,6 +218,7 @@ SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 class ChatMessage(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
     conversation_id: str | None = None
+    spoken: bool = False  # the reply will be read aloud
 
 
 @app.post("/api/chat")
@@ -228,7 +229,7 @@ async def chat(body: ChatMessage, user: CurrentUser, token: Token):
 
     async def events():
         try:
-            async for event in agent.chat(user, token, conversation, body.message):
+            async for event in agent.chat(user, token, conversation, body.message, spoken=body.spoken):
                 yield sse(event)
         except AppError as e:
             yield sse({"type": "error", "message": e.message})

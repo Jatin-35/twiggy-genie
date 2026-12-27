@@ -28,7 +28,7 @@ LLM_MODEL = os.getenv("LLM_MODEL", "")
 LLM_FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "")  # same provider and key
 LLM_BASE_URL = os.getenv("LLM_BASE_URL") or None
 LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT") or None
-VOICE_SPEAKER = os.getenv("VOICE_SPEAKER") or "simran_en_customer"  # a bulbul:v4-flash voice
+VOICE_SPEAKER = os.getenv("VOICE_SPEAKER") or "shubh_enhi_ads"  # a bulbul:v4-flash voice
 
 # Business rules
 CONFIRMATION_TTL_SECONDS = 10 * 60

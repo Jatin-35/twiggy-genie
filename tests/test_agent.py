@@ -115,6 +115,14 @@ def test_stated_limits_are_enforced_even_if_the_llm_forgets_them(server):
     assert results(events, "preview_order")[0]["ok"]
 
 
+def test_a_false_claim_that_a_dish_was_added_is_corrected(server):
+    token = auth.create_user(auth.Profile())
+    events, _ = turn(token, None, "a dosa", "I've added a dosa. Shall I order?",
+                     [("add_to_cart", {"dish_id": "D0001"}), ("preview_order", {})], "One dosa for 343. Shall I order?")
+    assert [e["type"] for e in events if e["type"] in ("retract", "tool_result")] == ["retract", "tool_result", "tool_result"]
+    assert results(events, "preview_order")[0]["ok"]
+
+
 def test_fallback_model_takes_over_when_the_main_one_is_rate_limited(server, monkeypatch):
     monkeypatch.setattr(config, "LLM_MODEL", "main")
     monkeypatch.setattr(config, "LLM_FALLBACK_MODEL", "backup")

@@ -183,8 +183,11 @@ async function send(text, byVoice = false) {
       bubble ??= addMessage("genie", "");
       bubble.textContent += ev.text; spoken += ev.text;
       $("messages").scrollTop = $("messages").scrollHeight;
+    } else if (ev.type === "retract") {
+      bubble?.remove(); // the server caught a wrong claim and is correcting it
+      bubble = null; spoken = "";
     } else if (ev.type === "tool_call") {
-      bubble = null;
+      bubble = null; spoken = ""; // read aloud only what comes after the last tool call
       traces[ev.id] = append(el("details", "tool", "", el("summary", "", `${ev.name} …`), el("pre", "", JSON.stringify(ev.args, null, 2))));
     } else if (ev.type === "tool_result") {
       const box = traces[ev.id];
@@ -204,7 +207,7 @@ async function send(text, byVoice = false) {
     } else if (ev.type === "error") addMessage("failed", ev.message);
   };
   try {
-    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, conversation_id: conversationId }) });
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, conversation_id: conversationId, spoken: byVoice }) });
     if (!res.ok) throw new Error((await res.json()).error?.message);
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let buffer = ""; ;) {
@@ -238,7 +241,8 @@ async function speak(text) {
   } catch { $("mic-hint").textContent = "Could not play the voice reply."; }
 }
 
-// Stops after 2 quiet seconds, but only once speech was heard, so a slow start is not cut off.
+// Stops after 4 quiet seconds, but only once speech was heard. Sarvam accepts at most 30 seconds per recording.
+const QUIET_MS = 4000, MAX_MS = 28000;
 function stopWhenQuiet(stream) {
   const context = new AudioContext(), analyser = context.createAnalyser(), started = Date.now();
   const samples = new Float32Array(analyser.fftSize);
@@ -247,8 +251,8 @@ function stopWhenQuiet(stream) {
   const timer = setInterval(() => {
     analyser.getFloatTimeDomainData(samples);
     const volume = Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
-    if (volume > 0.015) heardAt = Date.now();
-    if ((heardAt && Date.now() - heardAt > 2000) || Date.now() - started > 28000) recorder?.stop();
+    if (volume > 0.01) heardAt = Date.now();
+    if ((heardAt && Date.now() - heardAt > QUIET_MS) || Date.now() - started > MAX_MS) recorder?.stop();
   }, 100);
   return () => { clearInterval(timer); context.close(); };
 }
@@ -282,7 +286,7 @@ $("mic").onclick = async () => {
   };
   recorder.start();
   $("mic").classList.add("on");
-  $("mic-hint").textContent = "Listening… tap again to finish";
+  $("mic-hint").textContent = "Listening… tap the mic again when you are done";
 };
 
 async function start() {
