@@ -294,7 +294,8 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
             messages.append({"role": "assistant", "content": apology})
             yield {"type": "text", "text": apology}
 
-    state["confirmation_ids"] = issued or usable_ids[-1:]
+    # After new ideas, a "yes" could mean any of them, so the earlier preview must be shown again.
+    state["confirmation_ids"] = [] if browsing else issued or usable_ids[-1:]
     _save(conversation.id, messages, state)
     yield {"type": "done", "conversation_id": conversation.id, "tool_calls": tool_count, "tokens_in": usage[0],
            "tokens_out": usage[1], "fallback_calls": fallback_calls, "fallback_tokens": fallback_usage,

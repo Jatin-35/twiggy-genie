@@ -125,6 +125,15 @@ def test_asking_for_ideas_is_not_ordering(text, ideas):
     assert agent.only_wants_ideas(text) == ideas
 
 
+def test_a_yes_after_new_ideas_does_not_order_the_old_preview(server):
+    token = auth.create_user(auth.Profile())
+    events, cid = turn(token, None, "a dosa", [("add_to_cart", {"dish_id": "D0001"}), ("preview_order", {})], "Shall I order?")
+    old = results(events, "preview_order")[0]["result"]["confirmation_id"]
+    turn(token, cid, "what else do you suggest", "Idli or poha. Which one?")
+    events, _ = turn(token, cid, "yes", [("place_order", {"confirmation_id": old})], "Which one?")
+    assert results(events, "place_order")[0]["result"]["error"]["code"] == "NOT_CONFIRMED"
+
+
 def test_a_false_claim_that_a_dish_was_added_is_corrected(server):
     token = auth.create_user(auth.Profile())
     events, _ = turn(token, None, "a dosa", "I've added a dosa. Shall I order?",
