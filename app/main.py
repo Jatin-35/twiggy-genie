@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.routing import Route
 
-from . import agent, auth, commerce, config, simulator
+from . import agent, auth, commerce, config, simulator, voice
 from .db import User, init_db
 from .errors import AppError
 from .mcp_server import mcp, mcp_app
@@ -237,6 +237,28 @@ async def chat(body: ChatMessage, user: CurrentUser, token: Token):
             yield sse({"type": "error", "message": "Genie had a problem. Please try again."})
 
     return StreamingResponse(events(), media_type="text/event-stream", headers=SSE_HEADERS)
+
+
+@app.post("/api/voice/transcribe")
+async def transcribe(request: Request, user: CurrentUser) -> dict:
+    """The body is the recording itself, up to 30 seconds."""
+    limit(f"voice:{user.id}", 30, 60)
+    limit("voice:all", config.DAILY_CHAT_LIMIT, 86400)
+    if int(request.headers.get("content-length") or 0) > 3_000_000 or len(audio := await request.body()) > 3_000_000:
+        raise AppError("TOO_LONG", "That recording is too long. Please keep it under 30 seconds.", 413)
+    return await voice.transcribe(audio, request.headers.get("content-type", "audio/webm").split(";")[0])
+
+
+class Speech(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    language: str = Field("en-IN", pattern="^[a-z]{2}-IN$")
+
+
+@app.post("/api/voice/speak")
+async def speak(body: Speech, user: CurrentUser) -> Response:
+    limit(f"voice:{user.id}", 30, 60)
+    limit("voice:all", config.DAILY_CHAT_LIMIT, 86400)
+    return Response(await voice.speak(body.text, body.language), media_type="audio/mpeg")
 
 
 @app.get("/api/events")

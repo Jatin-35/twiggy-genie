@@ -167,10 +167,11 @@ function welcome() {
 }
 $("new-chat").onclick = () => { if (!busy) welcome(); };
 
-async function send(text) {
+async function send(text, byVoice = false) {
   text = text.trim();
   if (!text || busy) return;
   busy = true; $("send").disabled = true; $("chat-input").value = ""; suggest([]);
+  player.pause();
   addMessage("user", text);
   let bubble = null, spoken = "", previewed = false;
   const waiting = append(el("p", "muted", "Genie is thinking…"));
@@ -216,32 +217,73 @@ async function send(text) {
   } catch (err) { addMessage("failed", err.message || "Connection lost. Please try again."); }
   waiting.remove();
   if (previewed) suggest(["Yes, place the order", "Make it two", "Something less spicy instead"]);
-  if ($("speak").checked && spoken) {
-    speechSynthesis.cancel();
-    const speech = new SpeechSynthesisUtterance(spoken);
-    speech.lang = $("lang").value;
-    speechSynthesis.speak(speech);
-  }
+  if ((byVoice || $("speak").checked) && spoken) speak(spoken);
   busy = false; $("send").disabled = false; $("chat-input").focus();
 }
 $("chat-form").onsubmit = (e) => { e.preventDefault(); send($("chat-input").value); };
 
-// ---- Voice input (Chrome and Edge) ----
-const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-$("mic").hidden = !Recognition;
-if (Recognition) {
-  const mic = new Recognition();
-  mic.onresult = (e) => send(e.results[0][0].transcript);
-  mic.onend = () => $("mic").classList.remove("on");
-  mic.onerror = (e) => { if (e.error === "not-allowed") addMessage("failed", "Allow microphone access to speak your order."); };
-  $("mic").onclick = () => {
-    if ($("mic").classList.contains("on")) return mic.stop();
-    speechSynthesis.cancel();
-    mic.lang = $("lang").value;
-    mic.start();
-    $("mic").classList.add("on");
-  };
+// ---- Voice: record, transcribe on the server, chat, then play the reply ----
+const player = new Audio();
+const HINT = $("mic-hint").textContent;
+let voiceLanguage = "en-IN", recorder = null;
+
+async function speak(text) {
+  try {
+    const res = await fetch("/api/voice/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, language: voiceLanguage }) });
+    if (!res.ok) throw new Error();
+    if (recorder) return; // the user is already talking again
+    URL.revokeObjectURL(player.src);
+    player.src = URL.createObjectURL(await res.blob());
+    await player.play();
+  } catch { $("mic-hint").textContent = "Could not play the voice reply."; }
 }
+
+// Stops after 2 quiet seconds, but only once speech was heard, so a slow start is not cut off.
+function stopWhenQuiet(stream) {
+  const context = new AudioContext(), analyser = context.createAnalyser(), started = Date.now();
+  const samples = new Float32Array(analyser.fftSize);
+  let heardAt = 0;
+  context.createMediaStreamSource(stream).connect(analyser);
+  const timer = setInterval(() => {
+    analyser.getFloatTimeDomainData(samples);
+    const volume = Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
+    if (volume > 0.015) heardAt = Date.now();
+    if ((heardAt && Date.now() - heardAt > 2000) || Date.now() - started > 28000) recorder?.stop();
+  }, 100);
+  return () => { clearInterval(timer); context.close(); };
+}
+
+$("mic").hidden = !(navigator.mediaDevices && window.MediaRecorder);
+$("mic").onclick = async () => {
+  if (recorder) return recorder.stop();
+  if (busy) return;
+  player.pause();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { return addMessage("failed", "Allow microphone access to speak your order."); }
+  const chunks = [], cleanUp = stopWhenQuiet(stream);
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => chunks.push(e.data);
+  recorder.onstop = async () => {
+    const audio = new Blob(chunks, { type: recorder.mimeType });
+    cleanUp(); stream.getTracks().forEach((track) => track.stop());
+    recorder = null;
+    $("mic").classList.remove("on"); $("mic").disabled = true;
+    $("mic-hint").textContent = "Understanding…";
+    try {
+      const res = await fetch("/api/voice/transcribe", { method: "POST", headers: { "Content-Type": audio.type }, body: audio });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message);
+      voiceLanguage = data.language;
+      if (data.text) send(data.text, true);
+      else addMessage("failed", "I did not hear anything. Please try again.");
+    } catch (err) { addMessage("failed", err.message || "Voice is not available right now. Please type instead."); }
+    $("mic").disabled = false; $("mic-hint").textContent = HINT;
+  };
+  recorder.start();
+  $("mic").classList.add("on");
+  $("mic-hint").textContent = "Listening… tap again to finish";
+};
 
 async function start() {
   showProfile(await api("/api/profile"));

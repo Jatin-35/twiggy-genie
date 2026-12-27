@@ -21,6 +21,7 @@ shortcut into the backend.
 | `app/guardrails.py` | Diet and allergen checks, reading limits from text, detecting a plain yes |
 | `app/mcp_server.py` | The eight tools, their schemas and the bearer check |
 | `app/agent.py` | Genie's tool loop and the order gate |
+| `app/voice.py` | Speech to text and text to speech |
 | `app/simulator.py` | Moves orders through their statuses |
 | `app/auth.py`, `app/db.py`, `app/main.py` | Users and tokens, tables, HTTP routes |
 
@@ -58,6 +59,12 @@ one. A wrong guess is cheap because nothing is ordered without a preview and a y
 `sarvam-105b` is the main model: it is cheap, handles Hinglish and calls tools well. Sarvam limits it to 60 requests a
 minute, so on a rate limit, outage or timeout `_open_stream` moves to `gemma4`, which has its own limit, and then back.
 Both use the same provider and key, so this does not help if Sarvam itself is down or the credits run out.
+
+## Voice
+
+The browser records, the server transcribes, and the text goes through the same `/api/chat` as typed text, so voice
+cannot skip a guardrail or the confirmation. Dish names are sent as hints, and Hindi comes back in Roman letters so the
+limit and yes checks can read it. The key stays on the server.
 
 ## Guardrails
 

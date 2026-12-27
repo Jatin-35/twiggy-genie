@@ -15,6 +15,8 @@ ALLERGEN_WORDS = {
     "soy": ["soy"], "soya": ["soy"],
     "tree_nut": ["tree_nut"], "tree_nuts": ["tree_nut"], "cashew": ["tree_nut"],
     "cashews": ["tree_nut"], "almond": ["tree_nut"], "almonds": ["tree_nut"],
+    "doodh": ["dairy"], "anda": ["egg"], "ande": ["egg"], "moongfali": ["peanut"], "mungfali": ["peanut"],
+    "moongphali": ["peanut"], "mungphali": ["peanut"], "jhinga": ["shellfish"],
     # Plain "nuts" is ambiguous, so the safe reading covers both groups.
     "nut": ["peanut", "tree_nut"], "nuts": ["peanut", "tree_nut"],
 }
@@ -76,9 +78,13 @@ _ALLERGEN_PATTERNS = [
     re.compile(rf"\b(?:no|without|avoid|allergic to|allergy to|allergies to)\s+(?:any\s+)?"
                rf"((?:{_WORDS})(?:\s*(?:,|and|or|&)\s*(?:{_WORDS}))*)\b", re.I),
     re.compile(rf"\b({_WORDS})[ -](?:free|allergy)\b", re.I),
+    re.compile(rf"\b({_WORDS})\s+(?:nahi|nahin|mat|ke bina|ke bagair|se allergy|ki allergy)\b", re.I),
 ]
 _BUDGET = re.compile(r"\b(?:under|below|within|less than|up ?to|max(?:imum)?|at most)\s*"
                      r"(?:₹|rs\.?|inr)?\s*(\d{2,6})\b(?!\s*(?:min|km|hour|hr))(?!\s*(?:each|per))", re.I)
+_HINDI_LIMIT = r"\s*(?:ke\s+(?:and\w+r|under|neeche|niche|bhitar)|se\s+kam|tak)\b"
+_HINDI_BUDGET = re.compile(rf"\b(\d{{2,6}})\s*(?:₹|rs\.?|rupees?|rupa\w+)?{_HINDI_LIMIT}", re.I)
+_HINDI_ETA = re.compile(rf"\b(\d{{1,3}})\s*min\w*{_HINDI_LIMIT}", re.I)
 _ETA = re.compile(r"\b(?:in|within|under|below|less than|max(?:imum)?|at most)\s*(\d{1,3})\s*min", re.I)
 _YES = re.compile(r"\b(yes|yeah|yep|yup|sure|ok|okay|confirm|confirmed|go ahead|place (?:it|the order|order)"
                   r"|proceed|do it|order it|haan|han|ha|ji|theek|thik|kar do|kardo)\b|^\s*y\s*$", re.I)
@@ -86,8 +92,37 @@ _NOT_YES = re.compile(r"\b(no|not|don'?t|nahi|nahin|mat|but|instead|wait|change|
                       r"|add|make it|less|more|another)\b|\?", re.I)
 
 
+_ENGLISH = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+_NUMBERS = {w: i for i, w in enumerate(_ENGLISH.split(), 1)} | {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+    "ek": 1, "do": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5, "panch": 5, "chhe": 6, "chhah": 6, "saat": 7,
+    "aath": 8, "nau": 9, "das": 10, "pandrah": 15, "bees": 20, "pachees": 25, "tees": 30, "chalis": 40, "chaalis": 40,
+    "pachas": 50, "pachaas": 50, "saath": 60, "dedh": 1.5, "dhai": 2.5, "dhaai": 2.5}
+_SCALES = {"hundred": 100, "sau": 100, "thousand": 1000, "hazaar": 1000, "hazar": 1000}
+_NUMBER_RUN = re.compile(rf"\b(?:(?:{'|'.join([*_NUMBERS, *_SCALES])}|and)\b[\s-]*)+", re.I)
+
+
+def words_to_digits(text: str) -> str:
+    """Speech arrives as words: 'three hundred and fifty' and 'dedh sau' become 350 and 150."""
+    def convert(match: re.Match) -> str:
+        words = [w for w in re.split(r"[\s-]+", match[0].lower()) if w and w != "and"]
+        if not words:
+            return match[0]
+        total, part = 0, 0
+        for word in words:
+            if word in _SCALES:
+                part = (part or 1) * _SCALES[word]
+                if _SCALES[word] == 1000:
+                    total, part = total + part, 0
+            else:
+                part += _NUMBERS[word]
+        return f"{int(total + part)} "
+    return _NUMBER_RUN.sub(convert, text)
+
+
 def limits_from_text(text: str) -> dict:
     """Allergens, diet, budget and delivery time the user stated in this message."""
+    text = words_to_digits(text)
     allergens: set[str] = set()
     for pattern in _ALLERGEN_PATTERNS:
         for match in pattern.findall(text):
@@ -98,11 +133,13 @@ def limits_from_text(text: str) -> dict:
         diet = "jain"
     elif re.search(r"(?<!non )(?<!non-)\bvegetarian\b|\bpure veg\b|\b(?:i am|i'm|im) veg\b", text, re.I):
         diet = "veg"
-    budget, eta = _BUDGET.search(text), _ETA.search(text)
+    budget = _BUDGET.search(text) or _HINDI_BUDGET.search(text)
+    eta = _ETA.search(text) or _HINDI_ETA.search(text)
     return {"allergens": sorted(allergens), "diet": diet, "max_total": int(budget[1]) if budget else None,
             "max_eta_minutes": int(eta[1]) if eta else None}
 
 
 def is_clear_yes(text: str) -> bool:
     """True only for a plain yes. 'Yes but make it two' is an edit, not a yes."""
-    return bool(_YES.search(text)) and not _NOT_YES.search(text)
+    yes = _YES.search(text) or re.search("हाँ|हां|ठीक है|जी", text)
+    return bool(yes) and not _NOT_YES.search(text) and not re.search("नहीं|नही|मत|लेकिन|बदल", text)

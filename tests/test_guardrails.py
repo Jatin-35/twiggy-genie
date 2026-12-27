@@ -8,6 +8,7 @@ from app.guardrails import breaks_diet, is_clear_yes, limits_from_text, normalis
     ("yes", True), ("Yes, place the order", True), ("haan kar do", True), ("ok go ahead", True), ("y", True),
     ("yes but make it two", False), ("no", False), ("don't order it", False), ("is it ok?", False),
     ("make it two", False), ("wait, yes?", False), ("nahi", False), ("tell me more", False),
+    ("हाँ", True), ("हाँ, कर दो", True), ("नहीं", False), ("Haan ji, order kar do.", True), ("Yes.", True),
 ])
 def test_only_a_plain_yes_counts(text, expected):
     assert is_clear_yes(text) is expected
@@ -20,6 +21,14 @@ def test_only_a_plain_yes_counts(text, expected):
     ("no nuts or dairy please", ["dairy", "peanut", "tree_nut"], None, None, None),
     ("something that arrives under 30 minutes", [], None, None, 30),
     ("I want prawn curry", [], None, None, None),
+    ("Order something spicy under three hundred rupees, no peanuts.", ["peanut"], None, 300, None),
+    ("Mujhe kuch teekha khana hai teen sau rupaye ke andar.", [], None, 300, None),
+    ("kuch meetha chahiye, 200 ke andar, moongfali nahi", ["peanut"], None, 200, None),
+    ("dedh sau se kam, tees minute ke andar", [], None, 150, 30),
+    ("under one thousand two hundred and fifty", [], None, 1250, None),
+    ("within forty five minutes", [], None, None, 45),
+    ("two dosas and one idli", [], None, None, None),
+    ("do dosa kar do", [], None, None, None),
     ("a non vegetarian thali up to ₹450", [], None, 450, None),
 ])
 def test_limits_from_text(text, allergens, diet, total, eta):
