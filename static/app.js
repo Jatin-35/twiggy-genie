@@ -230,15 +230,39 @@ const player = new Audio();
 const HINT = $("mic-hint").textContent;
 let voiceLanguage = "en-IN", recorder = null;
 
+let speech = null; // the reply being spoken, so that it can be cut off
+function stopSpeaking() { speech?.abort(); player.pause(); }
+
 async function speak(text) {
+  stopSpeaking();
+  if (recorder) return; // the user is already talking again
+  const { signal } = speech = new AbortController();
   try {
-    const res = await fetch("/api/voice/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, language: voiceLanguage }) });
+    const res = await fetch("/api/voice/speak", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, language: voiceLanguage }) });
     if (!res.ok) throw new Error();
-    if (recorder) return; // the user is already talking again
     URL.revokeObjectURL(player.src);
-    player.src = URL.createObjectURL(await res.blob());
-    await player.play();
-  } catch { $("mic-hint").textContent = "Could not play the voice reply."; }
+    if (window.MediaSource?.isTypeSupported("audio/mpeg")) await playStream(res.body);
+    else { player.src = URL.createObjectURL(await res.blob()); await player.play(); }
+  } catch { if (!signal.aborted) $("mic-hint").textContent = "Could not play the voice reply."; }
+}
+
+// Plays the audio while it is still arriving.
+async function playStream(body) {
+  const source = new MediaSource(), once = (target, name) => new Promise((done) => target.addEventListener(name, done, { once: true }));
+  const opened = once(source, "sourceopen");
+  player.src = URL.createObjectURL(source);
+  await opened;
+  const buffer = source.addSourceBuffer("audio/mpeg"), reader = body.getReader();
+  let started = null;
+  for (let part = await reader.read(); !part.done; part = await reader.read()) {
+    const added = once(buffer, "updateend");
+    buffer.appendBuffer(part.value);
+    await added;
+    started ??= player.play();
+    started.catch(() => {}); // reported by the await below
+  }
+  source.endOfStream();
+  await started;
 }
 
 // Stops after 4 quiet seconds, but only once speech was heard. Sarvam accepts at most 30 seconds per recording.
@@ -261,7 +285,7 @@ $("mic").hidden = !(navigator.mediaDevices && window.MediaRecorder);
 $("mic").onclick = async () => {
   if (recorder) return recorder.stop();
   if (busy) return;
-  player.pause();
+  stopSpeaking();
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
   catch { return addMessage("failed", "Allow microphone access to speak your order."); }

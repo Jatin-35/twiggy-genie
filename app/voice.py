@@ -1,8 +1,8 @@
 """Speech in and out through Sarvam. Voice is only another way to type: the text goes through the same chat."""
-import base64
 import json
 import logging
 import re
+from collections.abc import AsyncIterator
 
 import httpx2
 
@@ -47,8 +47,11 @@ _HINGLISH = re.compile(r"\b(hai|hain|aap|aapka|aapke|aapki|kya|ka|ki|ke|ko|kar|k
                        r"gaya|liye|abhi)\b", re.I)
 
 
-async def speak(text: str, language: str) -> bytes:
-    """Bulbul reads Hindi well only in Hindi script, so Hinglish is converted before it is spoken."""
+async def speak(text: str, language: str) -> AsyncIterator[bytes]:
+    """Streams MP3 as Sarvam makes it, so the voice starts sooner. Bulbul reads Hindi well only in Hindi script, so
+    Hinglish is converted before it is spoken."""
+    if not config.LLM_API_KEY:
+        raise AppError("VOICE_NOT_CONFIGURED", "Voice is not configured.", 503)
     text = speakable(text)
     if text.isascii() or not re.search(r"[\u0900-\u0DFF]", text):
         language = "en-IN"
@@ -56,7 +59,16 @@ async def speak(text: str, language: str) -> bytes:
             language = "hi-IN"
             text = (await _post("transliterate", json={"input": text, "source_language_code": "hi-IN",
                                                        "target_language_code": "hi-IN"}))["transliterated_text"]
-    data = await _post("text-to-speech", json={
-        "text": text, "target_language_code": language, "model": "bulbul:v4-flash", "speaker": config.VOICE_SPEAKER,
-        "output_audio_codec": "mp3", "speech_sample_rate": 48000})
-    return base64.b64decode("".join(data["audios"]))
+    body = {"text": text, "target_language_code": language, "model": "bulbul:v4-flash", "speaker": config.VOICE_SPEAKER,
+            "output_audio_codec": "mp3", "speech_sample_rate": 24000}  # the most the streaming API allows
+    try:
+        async with httpx2.AsyncClient(timeout=30) as http, http.stream(
+                "POST", "https://api.sarvam.ai/text-to-speech/stream", json=body,
+                headers={"api-subscription-key": config.LLM_API_KEY}) as r:
+            if r.is_error:
+                logging.warning("Sarvam speech failed: %s %s", r.status_code, (await r.aread())[:300])
+            r.raise_for_status()
+            async for chunk in r.aiter_bytes():
+                yield chunk
+    except httpx2.HTTPError as e:
+        raise AppError("VOICE_FAILED", "Voice is not available right now. Please type instead.", 502) from e

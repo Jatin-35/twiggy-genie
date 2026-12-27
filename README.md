@@ -65,7 +65,7 @@ python scripts/run_evals.py --url http://127.0.0.1:8000    # uses the LLM key
 | G1 Streaming with tool trace | Done |
 | G2 Preference memory | Done, from past orders ("my usual") |
 | G3 Live order tracking in chat | Done, over SSE |
-| Bonus: voice in and out | Done, with Sarvam `saaras:v4` and `bulbul:v4-flash`. Detects the language |
+| Bonus: voice in and out | Done, with Sarvam `saaras:v4` and `bulbul:v4-flash`. Replies are streamed. Detects the language |
 | Bonus: Hinglish | Done |
 | Bonus: time-of-day suggestions | Done |
 | Bonus: group orders, weather | Not built |

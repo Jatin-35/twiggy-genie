@@ -259,7 +259,14 @@ class Speech(BaseModel):
 async def speak(body: Speech, user: CurrentUser) -> Response:
     limit(f"voice:{user.id}", 30, 60)
     limit("voice:all", config.DAILY_CHAT_LIMIT, 86400)
-    return Response(await voice.speak(body.text, body.language), media_type="audio/mpeg")
+    chunks = voice.speak(body.text, body.language)
+    first = await anext(chunks, b"")  # wait for some audio, so a failure is still a proper error response
+
+    async def audio():
+        yield first
+        async for chunk in chunks:
+            yield chunk
+    return StreamingResponse(audio(), media_type="audio/mpeg")
 
 
 @app.get("/api/events")
