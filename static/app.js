@@ -136,6 +136,7 @@ function watchOrders() {
   orderStream.onmessage = (e) => {
     const { order } = JSON.parse(e.data);
     addMessage("status", `Your order from ${order.restaurant_name} is ${words(order.status)}.`);
+    refreshCart(); // the order may have come from another assistant
     refreshOrders();
   };
 }
