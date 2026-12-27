@@ -26,6 +26,7 @@ DAILY_CHAT_LIMIT = int(os.getenv("DAILY_CHAT_LIMIT", "2000"))
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL") or None
+LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT") or None
 
 # Business rules
 CONFIRMATION_TTL_SECONDS = 10 * 60

@@ -39,7 +39,7 @@ Needs Python 3.11.
 python -m venv .venv
 .venv/Scripts/activate          # macOS and Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env            # set LLM_API_KEY and LLM_MODEL
+cp .env.example .env            # set LLM_API_KEY, a Sarvam key
 uvicorn app.main:app --port 8000
 ```
 
@@ -77,4 +77,4 @@ EVAL_RESULTS
 
 - **Claude Code (Claude Opus 5.6)** wrote most of the code, tests and docs in this repo, from my direction.
 - I chose the Python stack and gave the direction.
-- **At runtime** Genie uses the LLM set in `LLM_MODEL`.
+- **At runtime** Genie uses `sarvam-105b` from Sarvam Token Factory.

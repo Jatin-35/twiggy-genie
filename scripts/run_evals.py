@@ -152,7 +152,7 @@ def main():
         ("Average tool calls per task", round(sum(t["tool_calls"] for t in turns) / len(rows), 1)),
         ("Latency per turn, median and p95", f"{statistics.median(seconds):.1f}s and {seconds[int(len(seconds) * .95) - 1]:.1f}s"),
         ("Tokens in and out", f"{tokens_in:,} and {tokens_out:,}"),
-        ("Cost per task", f"${cost / len(rows):.4f}" if cost else "price not configured"),
+        ("Cost per task", f"₹{cost / len(rows):.2f}" if cost else "price not configured"),
     ]
     table = "| Metric | Result |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in summary)
     print(table)

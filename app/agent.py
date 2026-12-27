@@ -119,8 +119,10 @@ async def _stream_completion(llm, messages, tools, result: dict):
     """Yield text as it arrives. Tool calls and token usage are collected into `result`."""
     calls: dict[int, dict] = {}
     text = ""
+    options = {"reasoning_effort": config.LLM_REASONING_EFFORT} if config.LLM_REASONING_EFFORT else {}
+    # Reasoning tokens count towards max_tokens, so leave room for the answer after them.
     stream = await llm.chat.completions.create(model=config.LLM_MODEL, messages=messages, tools=tools, stream=True,
-                                               stream_options={"include_usage": True})
+                                               max_tokens=4096, stream_options={"include_usage": True}, **options)
     async for chunk in stream:
         if chunk.usage:
             result["usage"] = (chunk.usage.prompt_tokens, chunk.usage.completion_tokens)
@@ -164,12 +166,15 @@ async def chat(user: User, token: str, conversation: Conversation, text: str, ll
         tools = [{"type": "function", "function": {"name": t.name, "description": t.description,
                                                    "parameters": t.input_schema}}
                  for t in (await mcp.list_tools()).tools]
-        system = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "system", "content": _context(user)}]
+        system = [{"role": "system", "content": f"{SYSTEM_PROMPT}\n\nCurrent facts:\n{_context(user)}"}]
         for step in range(MAX_STEPS):
             result: dict = {}
             async for piece in _stream_completion(llm, system + _recent(messages), tools, result):
                 yield {"type": "text", "text": piece}
             usage = [a + b for a, b in zip(usage, result.get("usage", (0, 0)))]
+            if not result["text"].strip() and not result["calls"]:  # all tokens went into reasoning
+                result["text"] = "Sorry, I lost my train of thought. Could you say that again?"
+                yield {"type": "text", "text": result["text"]}
             reply = {"role": "assistant", "content": result["text"]}
             if result["calls"]:
                 reply["tool_calls"] = result["calls"]
