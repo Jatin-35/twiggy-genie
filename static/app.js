@@ -176,7 +176,8 @@ async function send(text) {
   const waiting = append(el("p", "muted", "Genie is thinking…"));
   const traces = {};
   const handle = (ev) => {
-    if (ev.type !== "done") waiting.remove();
+    if (ev.type === "start") conversationId = ev.conversation_id;
+    else waiting.remove();
     if (ev.type === "text") {
       bubble ??= addMessage("genie", "");
       bubble.textContent += ev.text; spoken += ev.text;
@@ -199,8 +200,7 @@ async function send(text) {
       if (ev.result.error?.code === "SECOND_CONFIRMATION_NEEDED") previewed = true;
       refreshCart();
       if (ev.name === "place_order" || ev.name === "cancel_order") refreshOrders();
-    } else if (ev.type === "done") conversationId = ev.conversation_id;
-    else if (ev.type === "error") addMessage("failed", ev.message);
+    } else if (ev.type === "error") addMessage("failed", ev.message);
   };
   try {
     const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, conversation_id: conversationId }) });

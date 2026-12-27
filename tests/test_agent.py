@@ -9,8 +9,10 @@ from types import SimpleNamespace as NS
 import httpx
 import pytest
 import uvicorn
+from sqlalchemy import select
 
 from app import agent, auth, commerce, config
+from app.db import Conversation
 from app.main import app
 
 
@@ -100,11 +102,27 @@ def test_high_value_needs_two_turns(server):
 def test_stated_limits_are_enforced_even_if_the_llm_forgets_them(server):
     token = auth.create_user(auth.Profile())  # the profile has no allergens
     events, chat = turn(token, None, "no peanuts, under 300", [("add_to_cart", {"dish_id": "D0010"})],
-                        [("add_to_cart", {"dish_id": "D0001"})], [("preview_order", {"max_total": 9999})], "Over")
+                        [("add_to_cart", {"dish_id": "D0001", "max_total": 9999})], "Over")
     assert results(events, "add_to_cart")[0]["result"]["error"]["code"] == "DISH_BLOCKED"
-    assert results(events, "preview_order")[0]["result"]["error"]["code"] == "OVER_LIMIT"
-    events, _ = turn(token, chat, "yes that's fine", [("preview_order", {})], "Preview")
+    assert results(events, "add_to_cart")[1]["result"]["error"]["code"] == "OVER_LIMIT"
+    assert commerce.view_cart(auth.user_from_token(token).id).items == []
+    events, _ = turn(token, chat, "yes that's fine", [("add_to_cart", {"dish_id": "D0001"})], [("preview_order", {})], "Preview")
     assert results(events, "preview_order")[0]["ok"]
+
+
+def test_limits_survive_a_failed_turn(server):
+    token = auth.create_user(auth.Profile())
+
+    def crash(_):
+        raise RuntimeError("provider down")
+    with pytest.raises(Exception):  # the MCP client wraps it in an exception group
+        turn(token, None, "no peanuts, under 300", crash)
+    with commerce.session() as s:
+        user_id = auth.user_from_token(token).id
+        chat = s.scalar(select(Conversation.id).where(Conversation.user_id == user_id))
+    events, _ = turn(token, chat, "you choose", [("add_to_cart", {"dish_id": "D0010"}), ("add_to_cart", {"dish_id": "D0001"})], "Hm")
+    codes = [r["result"]["error"]["code"] for r in results(events, "add_to_cart")]
+    assert codes == ["DISH_BLOCKED", "OVER_LIMIT"]
 
 
 def test_http_auth_and_isolation(server):

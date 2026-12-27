@@ -80,16 +80,17 @@ def search_restaurants(user_id: str, query: str = "", cuisine: str | None = None
     found: dict[str, tuple[Restaurant, list[tuple[int, DishOut]]]] = {}
     blocked: dict[str, str] = {}
     closed: set[str] = set()
+    words_match = False
     for dish, r in rows:
         if cuisine and cuisine.strip().lower() not in r.cuisine.lower():
-            continue
-        if min_rating is not None and r.rating < min_rating:
             continue
         name_hits = _hits(tokens, dish.name)
         if len(name_hits | _hits(tokens, f"{r.name} {r.cuisine}")) < len(set(tokens)):
             continue
+        words_match = True
         out = _dish_out(dish, travel(user, r)[1], rules)
         if ((veg_only and dish.veg_type != "veg")
+                or (min_rating is not None and r.rating < min_rating)
                 or (max_price is not None and dish.price > max_price)
                 or (min_spice is not None and dish.spice_level < min_spice)
                 or (max_spice is not None and dish.spice_level > max_spice)
@@ -111,9 +112,13 @@ def search_restaurants(user_id: str, query: str = "", cuisine: str | None = None
                                                    matching_dishes=[d for _, d in dishes[:3]])))
     results.sort(key=lambda x: (-x[0][0], key(x[0][1]), -x[1].rating))
     note = "Every dish listed is safe for this user's diet and allergens."
-    if not results:
-        note = "No safe match. " + ("Some dishes fit the search but are blocked for this user; explain why and "
-                                    "offer an alternative." if blocked else "Try relaxing a filter.")
+    if not results and blocked:
+        note = "No safe match. Some dishes fit the search but are blocked for this user; explain why and offer an alternative."
+    elif not results and not words_match:
+        cuisines = ", ".join(sorted({r.cuisine for _, r in rows}))
+        note = f"Nothing in {user.city} matches these words or this cuisine. Cuisines available here: {cuisines}."
+    elif not results:
+        note = "The words match, but not with these filters. Relax one filter, or tell the user."
     return SearchResult(restaurants=[m for _, m in results[:max(1, min(limit, 10))]], total_restaurants=len(results),
                         blocked_matches=[f"{n}: {why}" for n, why in list(blocked.items())[:8]],
                         closed_matches=sorted(closed), note=note)
@@ -164,13 +169,20 @@ def _check_can_order(user: User, dish: Dish, rules: Rules) -> None:
                        reasons=reasons)
 
 
+def _check_total(cart: Cart, max_total: int | None) -> None:
+    if max_total is not None and cart.total > max_total:
+        raise AppError("OVER_LIMIT", f"The cart would be ₹{cart.total}, above the ₹{max_total} the user asked for. "
+                       "Pick something cheaper or ask the user to raise the limit.", 422, total=cart.total)
+
+
 def view_cart(user_id: str) -> Cart:
     with session() as s:
         return _cart_out(s.get(User, user_id), _cart_items(s, user_id))
 
 
 def add_to_cart(user_id: str, dish_id: str, quantity: int = 1, mode: str = "add", replace_cart: bool = False,
-                diet: str | None = None, exclude_allergens: list[str] | None = None) -> Cart:
+                diet: str | None = None, exclude_allergens: list[str] | None = None,
+                max_total: int | None = None) -> Cart:
     """mode 'add' increases the quantity; 'set' makes it exact, and 'set' with 0 removes the dish."""
     if mode not in ("add", "set") or quantity < (0 if mode == "set" else 1):
         raise AppError("INVALID_QUANTITY", "Quantity must be at least 1 (or 0 with mode 'set' to remove a dish).")
@@ -201,7 +213,9 @@ def add_to_cart(user_id: str, dish_id: str, quantity: int = 1, mode: str = "add"
         else:
             s.add(CartItem(user_id=user_id, dish_id=dish_id, quantity=total))
         s.flush()
-        return _cart_out(user, _cart_items(s, user_id))
+        cart = _cart_out(user, _cart_items(s, user_id))
+        _check_total(cart, max_total)  # raising here rolls the change back
+        return cart
 
 
 # ---- Preview and order ----
@@ -234,9 +248,7 @@ def preview_order(user_id: str, max_total: int | None = None, diet: str | None =
         for item in items:
             _check_can_order(user, item.dish, rules)
         cart = _cart_out(user, items)
-        if max_total is not None and cart.total > max_total:
-            raise AppError("OVER_LIMIT", f"The cart is ₹{cart.total}, above the ₹{max_total} the user asked for. "
-                           "Change the cart or ask the user to raise the limit.", 422, total=cart.total)
+        _check_total(cart, max_total)
         if max_eta_minutes is not None and cart.eta_minutes > max_eta_minutes:
             raise AppError("OVER_LIMIT", f"Delivery takes about {cart.eta_minutes} minutes, above the {max_eta_minutes} "
                            "the user asked for. Pick something faster or ask the user if that is fine.", 422)

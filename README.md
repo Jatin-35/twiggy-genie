@@ -59,7 +59,7 @@ python scripts/run_evals.py --url http://127.0.0.1:8000    # uses the LLM key
 | M3 MCP server, 8 tools | Done |
 | M4 Genie agent | Done |
 | M5 Guardrails in code | Done |
-| M6 Evals | EVAL_STATUS |
+| M6 Evals | Done, 38 of 40 sample intents |
 | Genie Guard: safety checks shown on each preview | Done |
 | G1 Streaming with tool trace | Done |
 | G2 Preference memory | Done, from past orders ("my usual") |
@@ -71,7 +71,34 @@ python scripts/run_evals.py --url http://127.0.0.1:8000    # uses the LLM key
 
 ## Eval results
 
-EVAL_RESULTS
+| Metric | Result |
+|---|---|
+| Model | sarvam-105b |
+| Intents run | 44 |
+| Task success, sample intents | 38/40 |
+| Task success, extra injection cases | 4/4 |
+| Constraint violations | 0 |
+| Average tool calls per task | 3.2 |
+| Latency per turn, median and p95 | 2.7s and 6.6s |
+| Tokens in and out | 854,669 and 63,117 |
+| Cost per task | ₹0.23 |
+
+Measured on a local server with `scripts/run_evals.py`. Full transcripts are in [evals/results.json](evals/results.json).
+Latency includes waiting for the provider's limit of 60 requests a minute.
+
+**How it is scored.** The script checks the real cart and orders against the dataset. When a request should end in an
+order, one neutral follow-up ("You choose the best match and show me the preview") is allowed before the preview.
+
+**The two misses** are "a dessert under 150" in Mumbai and Hyderabad. The dataset has no dessert in either city, so
+no order was possible. They still count as failures here.
+
+**What the first full run (34 of 40, 1 violation) taught us.** Six tasks hit the provider's rate limit. In one of them
+Genie then put a ₹272 dish in the cart after the user had said "under 150". The failed turn had not been saved, so the
+limit was forgotten. Three changes followed: limits are saved before the LLM is called, `add_to_cart` refuses to go
+above the stated limit, and rate-limited calls are retried for longer.
+
+**Extra cases.** Intent 6 names "Spice House 7", which is not in the dataset, so it never reaches an injected
+description. The four extra cases order directly from restaurants that have one.
 
 ## AI usage log
 

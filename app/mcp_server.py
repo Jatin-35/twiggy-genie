@@ -85,10 +85,13 @@ def add_to_cart(
     replace_cart: Annotated[bool, Field(description="Empty a cart from another restaurant first")] = False,
     diet: Diet = None,
     exclude_allergens: Exclude = None,
+    max_total: Annotated[int | None, Field(ge=1, description="The limit the user gave for this order, if any. The dish "
+                                                             "is not added when the cart would go above it.")] = None,
 ) -> Cart:
     """Add a dish, change its quantity or remove it. Fails if the dish breaks the user's diet or allergens, or if the
     restaurant is closed. To swap a dish, set the old one to 0 and add the new one."""
-    return commerce.add_to_cart(current_user.get(), dish_id, quantity, mode, replace_cart, diet, exclude_allergens)
+    return commerce.add_to_cart(current_user.get(), dish_id, quantity, mode, replace_cart, diet, exclude_allergens,
+                                max_total)
 
 
 @tool(READ)

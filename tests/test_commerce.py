@@ -33,6 +33,12 @@ def test_search_explains_blocked_dishes(make_user):
     assert not result.restaurants and "contains shellfish" in result.blocked_matches[0]
 
 
+def test_search_says_when_the_city_does_not_have_it(make_user):
+    pune = make_user(city="Pune")
+    assert "Nothing in Pune" in commerce.search_restaurants(pune.id, "paneer biryani").note
+    assert "Relax one filter" in commerce.search_restaurants(pune.id, "paneer", max_price=1).note
+
+
 def test_blocked_dishes_and_closed_restaurants(make_user):
     u = make_user(allergens=["peanut"])
     fails_with("DISH_BLOCKED", commerce.add_to_cart, u.id, "D0002")  # chicken
